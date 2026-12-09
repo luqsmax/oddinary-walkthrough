@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ODDINARY · Exhibition walkthrough</title>
+<meta name="claude:search" content="A 3D walkthrough of ODDINARY, a proposed exhibition set inside a dark, softly glowing train. Visitors are handed a travel card by a small white character, then glide from a platform through Sight, Touch and Sound cabins to an exit booth, tapping glowing points to learn why everyday train details exist. Like a game level or virtual museum tour.">
+<meta name="description" content="A 3D walkthrough of ODDINARY, a proposed MRT exhibition: tap in on the platform, ride through the Sight, Touch and Sound cabins, and tap out at the exit booth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F4F1EA; --paper:#FBF9F4; --ink:#17171C; --or:#FF6A2B; --bl:#2E4BFF; --mut:#5E5C63; --line:#E2DDD1;
+  --ns:#E1251B; --ew:#009645; --ne:#9900AA; --cc:#FA9E0D; --dt:#005EC4; --te:#9D5B25;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#c.drag{cursor:grabbing}#c.point{cursor:pointer}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.02;letter-spacing:-.01em}
+button{font:700 15px "DM Sans",sans-serif;border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;color:var(--ink);background:var(--paper)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn-ink{background:var(--ink);color:var(--cream)}
+.btn-or{background:var(--or);color:var(--ink)}
+.btn-line{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- top bar ---------- */
+#top{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
+#brand{background:var(--paper);border-radius:var(--r);padding:12px 18px 12px;pointer-events:auto;box-shadow:0 2px 0 rgba(23,23,28,.08)}
+#brand h1{font-size:30px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+#brand h1 .dots{display:flex;gap:4px}
+#brand h1 .dots i{width:9px;height:9px;border-radius:50%;display:block}
+#brand p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+#tools{display:flex;gap:8px;pointer-events:auto}
+#tools button{background:var(--paper);box-shadow:0 2px 0 rgba(23,23,28,.08);font-size:14px}
+#help{position:fixed;right:16px;top:74px;background:var(--ink);color:var(--cream);border-radius:14px;padding:12px 16px;font-size:14px;max-width:300px;z-index:5;display:none}
+#help.on{display:block}
+#help b{color:var(--or)}
+#help ul{margin:6px 0 0;padding-left:18px}
+
+/* ---------- zone label (STARiS style) ---------- */
+#now{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--cream);border-radius:14px;padding:8px 16px;display:flex;align-items:center;gap:10px;z-index:4;pointer-events:none;white-space:nowrap}
+#now .badge{font:800 13px "Bricolage Grotesque";background:var(--or);color:var(--ink);border-radius:6px;padding:2px 7px}
+#now .t{font:700 16px "Bricolage Grotesque"}
+#now .s{font-size:13px;opacity:.75}
+@media (max-width:980px){#now{display:none}}
+
+/* ---------- hotspots ---------- */
+#hs{position:fixed;inset:0;pointer-events:none;z-index:3}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;display:none;align-items:center;gap:8px;padding:0 14px 0 6px;min-height:40px;background:var(--paper);border-radius:999px;box-shadow:0 3px 0 rgba(23,23,28,.18),0 8px 22px rgba(23,23,28,.12);font:700 14px "DM Sans";white-space:nowrap;transition:background .15s}
+.hs i{width:28px;height:28px;border-radius:50%;background:var(--or);display:grid;place-items:center;position:relative;flex:none}
+.hs i::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--paper)}
+.hs i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--or);animation:ping 2s infinite}
+.hs.seen i{background:var(--ink)}
+.hs.seen i::after{border-color:transparent}
+.hs:hover{background:#fff}
+.hs small{font-weight:500;color:var(--mut);font-size:12px}
+.hs.far{padding:0 6px}
+.hs.far span{display:none}
+.hs.far:hover,.hs.far:focus-visible{padding:0 14px 0 6px;z-index:2}
+.hs.far:hover span,.hs.far:focus-visible span{display:inline}
+@keyframes ping{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+/* ---------- info card ---------- */
+#card{position:fixed;right:16px;top:86px;width:min(400px,calc(100% - 32px));max-height:calc(100% - 230px);overflow:auto;background:var(--paper);border-radius:22px;padding:20px 22px 18px;box-shadow:0 18px 50px rgba(23,23,28,.22);transform:translateX(calc(100% + 40px));transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:6}
+#card.on{transform:none}
+#card .tag{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;border-radius:6px;padding:4px 9px;margin-bottom:12px;text-transform:uppercase}
+#card h2{font-size:30px;margin-bottom:12px}
+#card dl{margin:0}
+#card dt{font:700 12px "DM Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:12px}
+#card dd{margin:3px 0 0;font-size:17px;line-height:1.45}
+#card .who{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px}
+#card .note{font-size:13px;color:var(--mut);margin:12px 0 0;background:var(--cream);border-radius:10px;padding:8px 10px}
+#card .note:empty{display:none}
+#card .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+@media (max-width:700px){#card{top:auto;bottom:150px;right:8px;left:8px;width:auto;max-height:46vh;transform:translateY(calc(100% + 200px))}#card h2{font-size:24px}#card dd{font-size:15px}}
+
+/* ---------- pass ---------- */
+#pass{position:fixed;left:16px;bottom:128px;width:220px;border-radius:16px;padding:12px 14px;background:var(--bl);color:#fff;z-index:4;box-shadow:0 8px 24px rgba(46,75,255,.3);overflow:hidden}
+#pass::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;border:14px solid rgba(255,255,255,.14)}
+#pass .h{font:800 15px "Bricolage Grotesque";letter-spacing:.06em}
+#pass .n{font-size:13px;opacity:.9}
+#pass .st{display:flex;gap:6px;margin-top:8px}
+#pass .st span{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+#pass .st span.on{background:var(--or)}
+#pass.bump{animation:bump .5s}
+@keyframes bump{30%{transform:translateY(-8px) rotate(-3deg)}}
+@media (max-width:700px){#pass{display:none}}
+
+/* ---------- line bar ---------- */
+#line{position:fixed;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:22px;padding:12px 16px 12px;z-index:5;display:flex;align-items:center;gap:14px;box-shadow:0 8px 30px rgba(23,23,28,.12)}
+#stops{position:relative;flex:1;display:flex;justify-content:space-between;min-width:0}
+#stops::before{content:"";position:absolute;left:24px;right:24px;top:17px;height:8px;border-radius:4px;background:var(--or)}
+.st{position:relative;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px;min-width:48px;border-radius:12px;height:auto}
+.st i{width:26px;height:26px;margin-top:8px;border-radius:50%;background:#fff;border:6px solid var(--ink);display:block;transition:transform .2s}
+.st.on i{background:var(--or);transform:scale(1.25)}
+.st.done i{background:var(--ink)}
+.st b{font:800 16px "Bricolage Grotesque";white-space:nowrap}
+.st small{font-size:12px;color:var(--mut);font-weight:500;white-space:nowrap;margin-top:-4px}
+#line .navb{flex:none;font-size:15px}
+#next{background:var(--or)}
+@media (max-width:700px){.st small{display:none}.st b{font-size:12px}#line{gap:6px;padding:10px 8px}#line .navb{padding:0 12px}#prev span,#next span{display:none}}
+
+/* ---------- captions ---------- */
+#cap{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--cream);border-radius:12px;padding:10px 16px;font-size:17px;z-index:6;transition:.25s;max-width:min(640px,90vw);text-align:center;pointer-events:none}
+#cap.on{opacity:1;transform:translate(-50%,0)}
+#cap b{color:var(--or)}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(23,23,28,.55);padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal>div{background:var(--paper);border-radius:26px;padding:26px;max-width:520px;width:100%;max-height:calc(100% - 20px);overflow:auto;position:relative}
+.modal h2{font-size:36px;margin-bottom:8px}
+.modal h2 b{color:var(--or)}
+.modal p{margin:6px 0}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.modal .x{position:absolute;right:14px;top:14px;width:44px;padding:0;background:var(--cream);font-size:20px}
+.fine{font-size:13px;color:var(--mut)}
+#photo>div{max-width:460px}
+#photo img{width:100%;border-radius:12px;display:block;box-shadow:0 8px 24px rgba(23,23,28,.2)}
+#wrap>div{max-width:560px;background:var(--ink);color:var(--cream)}
+#wrap .x{background:#2b2b33;color:var(--cream)}
+#wrap .big{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+#wrap .big div{background:#24242b;border-radius:16px;padding:14px}
+#wrap .big b{display:block;font:800 44px "Bricolage Grotesque";color:var(--or);line-height:1}
+#wrap .big span{font-size:14px;opacity:.85}
+#wrap ul{margin:6px 0 0;padding-left:20px}
+#wrap .fine{color:#a9a7b0}
+#wrap .btn-line{box-shadow:inset 0 0 0 2px var(--cream);color:var(--cream)}
+#charm canvas{width:100%;max-width:300px;display:block;margin:6px auto;border-radius:16px;background:var(--cream)}
+#msg textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;padding:12px;font:16px "DM Sans";resize:vertical;background:#fff}
+#msg input{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:16px "DM Sans";margin-top:8px;background:#fff}
+
+/* ---------- countdown ---------- */
+#count{position:fixed;inset:0;display:none;place-items:center;z-index:8;pointer-events:none}
+#count.on{display:grid}
+#count b{font:800 min(40vw,260px) "Bricolage Grotesque";color:var(--paper);-webkit-text-stroke:8px var(--ink);paint-order:stroke;animation:pop .7s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .5s}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:20;background:var(--cream);display:grid;place-items:center;padding:24px;overflow:auto}
+#intro .in{max-width:760px;width:100%;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+#intro h1{font-size:clamp(54px,9vw,104px);font-weight:800;letter-spacing:-.02em}
+#intro h1 span{color:var(--or)}
+#intro .kick{font:700 14px "DM Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+#intro .kick i{width:22px;height:8px;border-radius:4px;background:var(--or);display:block}
+#intro p{font-size:18px;max-width:440px}
+#intro .route{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:18px 0 22px;font:700 14px "DM Sans"}
+#intro .route span{background:var(--paper);border-radius:999px;padding:6px 12px}
+#intro .route em{width:16px;height:4px;background:var(--or);border-radius:2px;display:block}
+#intro button{min-height:56px;font-size:18px;padding:0 28px}
+#intro .fig{position:relative;aspect-ratio:1;background:var(--paper);border-radius:50%;display:grid;place-items:center;overflow:hidden}
+#intro .fig img{width:76%;height:auto}
+#intro .fig img:not([src]){visibility:hidden}
+#intro .fig::before{content:"";position:absolute;inset:18px;border-radius:50%;border:10px solid var(--or);border-right-color:var(--bl);border-bottom-color:var(--ew);border-left-color:var(--ne)}
+#intro .load{font-size:14px;color:var(--mut);margin-top:10px;min-height:21px}
+@media (max-width:760px){#intro .in{grid-template-columns:1fr}#intro .fig{width:60%;margin:0 auto;order:-1}}
+#upload{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ================= DARK EXHIBIT SKIN (dim gallery, warm glow, not neon) ================= */
+:root{--glass:rgba(22,21,30,.86);--glass2:rgba(34,33,45,.95);--mut:#A9A6B3;--line:#3A3946;--edge:0 0 0 1px rgba(255,255,255,.07),0 12px 34px rgba(0,0,0,.45)}
+html,body{background:#111016;color:var(--cream)}
+button{background:#2A2934;color:var(--cream)}
+.btn-ink{background:var(--cream);color:var(--ink)}
+.btn-or{background:var(--or);color:var(--ink)}
+.btn-line{background:transparent;box-shadow:inset 0 0 0 2px rgba(244,241,234,.8);color:var(--cream)}
+#brand,#tools button,#line,#card,.modal>div,.hs,#now,#help,#cap{background:var(--glass);color:var(--cream);box-shadow:var(--edge);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#brand p,.hs small,.st small,#card dt,.fine,#card .note{color:var(--mut)}
+#tools button:hover,.hs:hover{background:var(--glass2)}
+#brand h1 .dots i{box-shadow:0 0 8px currentColor}
+.hs{color:var(--cream)}
+.hs i{width:30px;height:21px;border-radius:5px;background:linear-gradient(135deg,#3552FF,#1A2AA8);box-shadow:0 0 14px rgba(53,82,255,.7);display:block}
+.hs i::before{content:"";position:absolute;left:5px;top:7px;width:7px;height:6px;border-radius:2px;background:#F6C324}
+.hs i::after{inset:-6px;border-radius:9px;border:2px solid var(--or)}
+.hs.seen i{background:#4A4958;box-shadow:none}
+.st i{background:#1C1B24;border-color:var(--cream)}
+.st.done i{background:var(--cream)}
+.st.on i{background:var(--or);box-shadow:0 0 16px var(--or)}
+#stops::before{box-shadow:0 0 12px rgba(255,106,43,.55)}
+#card .note{background:rgba(255,255,255,.06)}
+#card .who{border-top-color:var(--line)}
+.modal{background:rgba(8,8,12,.62)}
+.modal .x{background:#2A2934;color:var(--cream)}
+#wrap>div{background:var(--glass)}
+#wrap .big div{background:rgba(255,255,255,.06)}
+#msg textarea,#msg input{background:#15141B;border-color:var(--line);color:var(--cream)}
+#pass{display:none}
+#count b{color:var(--cream);-webkit-text-stroke:8px #111016;text-shadow:0 0 40px rgba(255,106,43,.6)}
+#intro{background:radial-gradient(ellipse at 72% 42%,#2B2342 0%,#15131C 55%,#0E0D12 100%);color:var(--cream)}
+#intro .kick,#intro .load{color:var(--mut)}
+#intro .route span{background:#24232E}
+#intro .fig{background:radial-gradient(circle,#2A2838,#17161F 70%);box-shadow:0 0 90px rgba(255,106,43,.22)}
+#intro .fig::before{filter:drop-shadow(0 0 10px rgba(255,106,43,.55))}
+#intro .card{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;font-size:15px;color:var(--mut)}
+#intro .card i{width:42px;height:27px;border-radius:6px;background:linear-gradient(135deg,#3552FF,#1A2AA8);box-shadow:0 0 18px rgba(53,82,255,.6);position:relative;flex:none}
+#intro .card i::before{content:"";position:absolute;left:7px;top:9px;width:10px;height:8px;border-radius:2px;background:#F6C324}
+#zt{position:fixed;left:50%;top:26%;transform:translate(-50%,10px);text-align:center;pointer-events:none;z-index:4;opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);color:var(--cream);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#zt.on{opacity:1;transform:translate(-50%,0)}
+#zt small{display:inline-block;font:800 14px "DM Sans";letter-spacing:.18em;text-transform:uppercase;padding:5px 12px;border-radius:6px;background:var(--zc,var(--or));color:var(--ink)}
+#zt b{display:block;font:800 clamp(56px,9vw,120px)/1 "Bricolage Grotesque";letter-spacing:-.02em;margin:10px 0 6px}
+#zt span{font-size:19px;opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D walkthrough of the ODDINARY exhibition train"></canvas>
+<div id="hs" aria-label="Interactive points"></div>
+
+<div id="top">
+  <div id="brand">
+    <h1>ODDINARY <span class="dots"><i style="background:var(--ns)"></i><i style="background:var(--ew)"></i><i style="background:var(--ne)"></i><i style="background:var(--cc)"></i><i style="background:var(--dt)"></i><i style="background:var(--te)"></i></span></h1>
+    <p>Exhibition walkthrough · proposal draft · Bukit Botaks for MOT</p>
+  </div>
+  <div id="tools">
+    <button id="helpBtn" aria-expanded="false">How to move</button>
+    <button id="snd" aria-pressed="true">Sound on</button>
+    <button id="fs">Full screen</button>
+  </div>
+</div>
+<div id="help" role="note"><b>Drag</b> to look around.<ul><li><b>W A S D</b> or arrows to walk</li><li><b>Click</b> a glowing card point to tap your ODDI-LINK on it</li><li>Click a <b>blank poster</b> to drop in your own art</li><li>Use the line below to glide between stops</li></ul></div>
+
+<div id="now" aria-live="polite"><span class="badge" id="nowBadge">OD1</span><span class="t" id="nowT">Platform</span><span class="s" id="nowS">Tap in to begin</span></div>
+
+<aside id="card" role="dialog" aria-labelledby="ctitle" aria-live="polite">
+  <span class="tag" id="ctag"></span>
+  <h2 id="ctitle"></h2>
+  <dl>
+    <dt>What you do</dt><dd id="cdo"></dd>
+    <dt>Why it exists</dt><dd id="cwhy"></dd>
+    <div class="who"><dt>Who made it</dt><dd id="cwho"></dd></div>
+  </dl>
+  <p class="note" id="cnote"></p>
+  <div class="row"><button class="btn-ink" id="clisten">▶ Listen</button><button class="btn-line" id="cclose">Close</button></div>
+</aside>
+
+<div id="pass" aria-live="polite"><div class="h">ODDINARY PASS</div><div class="n" id="passN">Not tapped in yet</div><div class="st" id="passSt"><span title="Platform"></span><span title="Sight"></span><span title="Touch"></span><span title="Sound"></span></div></div>
+
+<nav id="line" aria-label="Exhibition route">
+  <button class="navb" id="prev" aria-label="Previous stop">◀ <span>Back</span></button>
+  <div id="stops"></div>
+  <button class="navb" id="next" aria-label="Next stop"><span>Next stop</span> ▶</button>
+</nav>
+
+<div id="cap" role="status"></div>
+<div id="zt" aria-hidden="true"><small id="ztK"></small><b id="ztT"></b><span id="ztS"></span></div>
+<div id="count"><b id="countN">3</b></div>
+<div id="flash"></div>
+
+<div class="modal" id="photo" role="dialog" aria-label="Your photo"><div>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Snap! <b>Fact included.</b></h2>
+  <p class="fine">Mock of the photo booth print. In the real exhibit, a camera above the giant strap counts down and the QR downloads your photo.</p>
+  <img id="photoImg" alt="Your photo with an ODDINARY fact frame">
+  <div class="row"><a id="photoDl" download="oddinary-photo.png"><button class="btn-or">Download photo</button></a><button class="btn-line" data-close>Back to the cabin</button></div>
+</div></div>
+
+<div class="modal" id="wrap" role="dialog" aria-label="Your ride, wrapped"><div>
+  <button class="x" data-close aria-label="Close">×</button>
+  <p class="fine" style="letter-spacing:.1em;text-transform:uppercase">Tapped out · ODDINARY line</p>
+  <h2>Your ride, <b>wrapped.</b></h2>
+  <div class="big" id="wrapBig"></div>
+  <p><b>The people who made your ride</b></p>
+  <ul id="wrapWho"></ul>
+  <p class="fine" style="margin-top:12px">Mock summary. Real roles and stories to be verified with transport partners.</p>
+  <div class="row"><button class="btn-or" id="wrapCharm">Collect your charm</button><button class="btn-line" id="wrapMsg">Leave a message</button></div>
+</div></div>
+
+<div class="modal" id="charm" role="dialog" aria-label="Your keepsake"><div>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2 id="charmH">A charm, <b>earned.</b></h2>
+  <canvas id="charmCv" width="600" height="600"></canvas>
+  <p id="charmP"></p>
+  <p class="fine">Free mini Oddinary charm, earned by exploring, never sold. The strap loop on its head is the keychain ring. Final charm design to come.</p>
+  <div class="row"><button class="btn-ink" data-close>Keep exploring</button></div>
+</div></div>
+
+<div class="modal" id="msg" role="dialog" aria-label="Leave a message"><div>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Leave a <b>note.</b></h2>
+  <p>Your own MRT moment, or a thank-you to someone who keeps it running. Notes on the wall can become future Oddinary comics.</p>
+  <label class="sr" for="msgT">Your note</label>
+  <textarea id="msgT" maxlength="90" placeholder="e.g. I always race the door chime. I always lose."></textarea>
+  <label class="sr" for="msgN">Name (optional)</label>
+  <input id="msgN" maxlength="20" placeholder="Name or initials (optional)">
+  <div class="row"><button class="btn-or" id="msgGo">Pin it to the wall</button><button class="btn-line" data-close>Cancel</button></div>
+  <p class="fine">Saved only in this browser for the demo.</p>
+</div></div>
+
+<div id="intro">
+  <div class="in">
+    <div>
+      <div class="kick"><i></i>Proposed MRT exhibition · walkthrough</div>
+      <h1>ODDI<span>NARY</span></h1>
+      <p>A train from another world pulls in. Step aboard, and the most ordinary bits of your ride get big, touchable and loud.</p>
+      <div class="route"><span>Platform</span><em></em><span>Sight</span><em></em><span>Touch</span><em></em><span>Sound</span><em></em><span>Exit</span></div>
+      <div class="card"><i></i>At the gate, an Oddinary hands you its ODDI-LINK card. Tap it on anything that glows.</div>
+      <button class="btn-or" id="go" disabled>Loading the train…</button>
+      <div class="load" id="loadMsg">Warming up the cabins</div>
+    </div>
+    <div class="fig"><img id="introFig" alt="An Oddinary, a white character with a strap handle on its head"></div>
+  </div>
+</div>
+
+<input type="file" id="upload" accept="image/*">
+
+<script src="mascots.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const PI = Math.PI;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================================================================
+   PALETTE
+   ================================================================ */
+const COL = {
+  cream: 0xF4F1EA, paper: 0xFBF9F4, ink: 0x17171C, or: 0xFF6A2B, bl: 0x2E4BFF,
+  frp: 0x3A3B47, floor: 0xBDBBB6, wall: 0x2C2B33, ceil: 0x1F1E25, steel: 0xD9DDE2, yel: 0xF6C324, grey: 0xC9C6BE,
+  ns: 0xE1251B, ew: 0x009645, ne: 0x9900AA, cc: 0xFA9E0D, dt: 0x005EC4, te: 0x9D5B25,
+};
+const LINES = [['NS', '#E1251B'], ['EW', '#009645'], ['NE', '#9900AA'], ['CC', '#FA9E0D'], ['DT', '#005EC4'], ['TE', '#9D5B25']];
+// Car interior schemes follow real NSEWL trains: one colour family per car (baby blue, turquoise, pink)
+const CARS = [
+  { key: 'sight', name: 'Sight', x0: 0, x1: 12, seat: 0x7FB6EA, seatP: 0x2F5FD0, accent: '#2E4BFF', acc: 0x2E4BFF, doors: [3, 9], farDoors: [], open: [3], no: '1001' },
+  { key: 'touch', name: 'Touch', x0: 12.6, x1: 24.6, seat: 0x63C7B8, seatP: 0x0F8C5E, accent: '#009645', acc: 0x009645, doors: [15.6, 21.6], open: [], no: '1002' },
+  { key: 'sound', name: 'Sound', x0: 25.2, x1: 31.2, seat: 0xF2A3B6, seatP: 0xD8344A, accent: '#FF6A2B', acc: 0xFF6A2B, doors: [28.2], open: [28.2], no: '1003' },
+];
+const IW = 1.45;  // half interior width
+const CH = 2.35;  // ceiling height
+
+/* ================================================================
+   RENDERER
+   ================================================================ */
+const canvas = $('c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+R.outputColorSpace = THREE.SRGBColorSpace;
+R.toneMapping = THREE.NeutralToneMapping;
+R.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+const BG = 0x131219;
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 24, 60);
+const pmrem = new THREE.PMREMGenerator(R);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.28;
+const cam = new THREE.PerspectiveCamera(68, 1, 0.02, 120);
+cam.rotation.order = 'YXZ';
+scene.add(cam); // the held ODDI-LINK card rides on the camera
+scene.add(new THREE.HemisphereLight(0xC9C4E8, 0x2A2530, 0.75));
+const sun = new THREE.DirectionalLight(0xFFE2C2, 0.4); sun.position.set(6, 12, 8); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x8F9BFF, 0.22); fill.position.set(-8, 6, -6); scene.add(fill);
+// post: soft bloom so the LED strips, tap points and screens glow
+const composer = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.45, 0.5, 1.0); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+// unlit glowing material: colour pushed above 1 so bloom picks it up
+function glowMat(hex, k = 2) {
+  const key = 'glow' + hex + '_' + k;
+  if (!mcache.has(key)) mcache.set(key, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: false }));
+  return mcache.get(key);
+}
+
+/* ================================================================
+   HELPERS: materials, meshes, canvases
+   ================================================================ */
+const mcache = new Map();
+function mat(c, o = {}) {
+  const k = c + JSON.stringify(o);
+  if (!mcache.has(k)) mcache.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o }));
+  return mcache.get(k);
+}
+const BOXG = new THREE.BoxGeometry(1, 1, 1);
+function box(w, h, d, m, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(BOXG, typeof m === 'number' ? mat(m) : m);
+  mesh.scale.set(w, h, d); mesh.position.set(x, y, z); parent.add(mesh); return mesh;
+}
+// box spanning [x0,x1] [y0,y1] [z0,z1]
+function span(x0, x1, y0, y1, z0, z1, m, parent) { return box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent); }
+function cyl(r, h, m, x, y, z, seg = 20, parent = scene) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), typeof m === 'number' ? mat(m) : m);
+  mesh.position.set(x, y, z); parent.add(mesh); return mesh;
+}
+function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function ctex(c, rep) {
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy();
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+function font(g, size, weight = 700, fam = 'DM Sans') { g.font = `${weight} ${size}px "${fam}", system-ui, sans-serif`; }
+function wrap(g, s, x, y, maxW, lh) {
+  const words = String(s).split(' '); let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; }
+  if (line) { g.fillText(line, x, y); y += lh; } return y;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+// a flat textured panel. basic = unlit (screens)
+function panel(c, w, h, x, y, z, ry = 0, { basic = false, rep, transparent = false, rx = 0 } = {}) {
+  const t = c.isTexture ? c : ctex(c, rep);
+  const m = basic ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent }) : new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, transparent });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0, 'YXZ'); scene.add(mesh); return mesh;
+}
+// orientation helpers for wall panels: face +z, -z, +x, -x
+const FACE = { pz: 0, nz: PI, px: PI / 2, nx: -PI / 2 };
+
+// inverted-hull outline for the illustrated look (only on smooth shapes)
+const omats = new Map();
+function outlineMat(w) {
+  if (!omats.has(w)) {
+    const m = new THREE.MeshBasicMaterial({ color: 0x26252B, side: THREE.BackSide });
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${w.toFixed(4)};`); };
+    m.customProgramCacheKey = () => 'ol' + w;
+    omats.set(w, m);
+  }
+  return omats.get(w);
+}
+function outline(mesh, w = 0.01) { const o = new THREE.Mesh(mesh.geometry, outlineMat(w)); o.raycast = () => {}; mesh.add(o); return mesh; }
+
+// soft contact shadow
+const shadowTex = (() => { const c = cvs(128, 128), g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(23,23,28,.42)'); gr.addColorStop(1, 'rgba(23,23,28,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return ctex(c); })();
+const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false });
+function blob(x, z, w, d = w, y = 0.006, parent = scene) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), shadowMat); m.rotation.x = -PI / 2; m.position.set(x, y, z); m.raycast = () => {}; parent.add(m); return m; }
+
+// instancing buckets
+const buckets = new Map();
+function inst(key, geo, m, pos, rotY = 0, scl = 1) {
+  if (!buckets.has(key)) buckets.set(key, { geo, m, list: [] });
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0));
+  buckets.get(key).list.push(new THREE.Matrix4().compose(pos, q, new THREE.Vector3(scl, scl, scl)));
+}
+function flushInst() {
+  for (const b of buckets.values()) {
+    const im = new THREE.InstancedMesh(b.geo, b.m, b.list.length);
+    b.list.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; scene.add(im);
+  }
+}
+
+/* ================================================================
+   SKETCH SPRITES: cut the group's mascot sheets into single poses
+   ================================================================ */
+const SK = []; // canvases with transparent background
+const POSE = { dance: 0, stretch: 1, squat: 2, surprise: 3, phone: 4, sleep: 5, pole: 6, bow: 7, point: 8, run: 9, lying: 10, seat: 11 };
+function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+async function prepSketches() {
+  for (const src of window.ODD_SKETCHES || []) {
+    const im = await loadImg(src);
+    const cw = Math.floor(im.naturalWidth / 3), ch = Math.floor(im.naturalHeight / 2);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const cv = cvs(cw, ch), g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
+      const id = g.getImageData(0, 0, cw, ch), d = id.data, N = cw * ch;
+      const lum = i => (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+      // thicken the ink lines a few px so small gaps in the outline don't let the fill leak into the body
+      const wall = new Uint8Array(N), tmpW = new Uint8Array(N), RAD = 4;
+      for (let i = 0; i < N; i++) wall[i] = lum(i) <= 196 ? 1 : 0;
+      for (let y = 0; y < ch; y++) { let run = -1e9; for (let x = 0; x < cw; x++) { if (wall[y * cw + x]) run = x; tmpW[y * cw + x] = x - run <= RAD ? 1 : 0; } run = 1e9; for (let x = cw - 1; x >= 0; x--) { if (wall[y * cw + x]) run = x; if (run - x <= RAD) tmpW[y * cw + x] = 1; } }
+      for (let x = 0; x < cw; x++) { let run = -1e9; for (let y = 0; y < ch; y++) { if (tmpW[y * cw + x]) run = y; wall[y * cw + x] = y - run <= RAD ? 1 : 0; } run = 1e9; for (let y = ch - 1; y >= 0; y--) { if (tmpW[y * cw + x]) run = y; if (run - y <= RAD) wall[y * cw + x] = 1; } }
+      const seen = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+      const push = i => { if (!seen[i] && !wall[i]) { seen[i] = 1; q[qt++] = i; } };
+      for (let x = 0; x < cw; x++) { push(x); push((ch - 1) * cw + x); }
+      for (let y = 0; y < ch; y++) { push(y * cw); push(y * cw + cw - 1); }
+      while (qh < qt) { const i = q[qh++], x = i % cw; d[i * 4 + 3] = 0; if (x > 0) push(i - 1); if (x < cw - 1) push(i + 1); if (i >= cw) push(i - cw); if (i < N - cw) push(i + cw); }
+      let x0 = cw, y0 = ch, x1 = 0, y1 = 0;
+      for (let i = 0; i < N; i++) {
+        if (d[i * 4 + 3] === 0) continue;
+        const L = lum(i);
+        if (L > 200) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; } // clean white fill
+        else { const k = L / 255; d[i * 4] = 23 + k * 60; d[i * 4 + 1] = 23 + k * 60; d[i * 4 + 2] = 28 + k * 60; } // ink lines
+        const x = i % cw, y = (i / cw) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      g.putImageData(id, 0, 0);
+      const p = 6, out = cvs(x1 - x0 + p * 2, y1 - y0 + p * 2);
+      out.getContext('2d').drawImage(cv, x0 - p, y0 - p, out.width, out.height, 0, 0, out.width, out.height);
+      SK.push(out);
+    }
+  }
+}
+function drawSK(g, i, x, y, h, flip = false) { // x,y = bottom-centre
+  const s = SK[i]; if (!s) return; const w = h * s.width / s.height;
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(s, -w / 2, -h, w, h); g.restore();
+}
+
+/* ================================================================
+   PROCEDURAL TEXTURES
+   ================================================================ */
+function speckle(w, base, dots, n, tile) {
+  const c = cvs(w, w), g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, w);
+  for (let i = 0; i < n; i++) { g.fillStyle = dots[i % dots.length]; const r = Math.random() * 1.8 + .4; g.beginPath(); g.arc(Math.random() * w, Math.random() * w, r, 0, 7); g.fill(); }
+  if (tile) { g.strokeStyle = tile; g.lineWidth = 3; g.strokeRect(0, 0, w, w); }
+  return c;
+}
+const floorTex = speckle(512, '#2D2C35', ['#24232B', '#3A3944', '#1E1D24', '#45434F'], 2600);
+const graniteTex = speckle(512, '#4A4741', ['#3E3B36', '#58554E', '#35322E', '#615D56'], 2200, '#3B3833');
+
+// "their world" at dusk: indigo sky, stars, glowing line-map hills
+function worldCanvas(w = 2048, h = 512) {
+  const c = cvs(w, h), g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#141631'); sky.addColorStop(.55, '#2E2550'); sky.addColorStop(.85, '#5A3550'); sky.addColorStop(1, '#6B3A45'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .6})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h * .55, Math.random() * 1.6 + .3, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,240,220,.9)'; g.shadowColor = '#FFD9A8'; g.shadowBlur = 40; g.beginPath(); g.arc(w * .78, h * .2, 26, 0, 7); g.fill(); g.shadowBlur = 0;
+  // line-map hills, glowing
+  LINES.forEach(([, col], i) => {
+    g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.globalAlpha = .9; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath();
+    const base = h * .62 + i * 24;
+    for (let x = -20; x <= w + 20; x += 20) { const y = base - Math.sin(x / 260 + i * 1.3) * 34 - Math.sin(x / 90 + i) * 6; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke(); g.globalAlpha = 1; g.shadowBlur = 0;
+  });
+  g.fillStyle = '#1C1A26'; g.fillRect(0, h * .86, w, h * .14);
+  // tiny oddinaries going about their day
+  [POSE.run, POSE.phone, POSE.dance, POSE.stretch, POSE.bow, POSE.surprise].forEach((p, i) => drawSK(g, p, 160 + i * 330 + Math.random() * 60, h * .95, 120 + Math.random() * 30, i % 2));
+  return c;
+}
+
+/* ================================================================
+   THE ODDINARIES (3D, built from the group's sketches)
+   ================================================================ */
+const ODD_W = new THREE.MeshStandardMaterial({ color: 0xFCFBF7, roughness: 0.55 });
+const ODD_INK = new THREE.MeshBasicMaterial({ color: 0x2A2930 });
+const strapTex = (() => { const c = cvs(64, 64), g = c.getContext('2d'); g.fillStyle = '#D8D8DB'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#7C7B82'; for (let y = 2; y < 64; y += 9) g.fillRect(0, y, 64, 2.5); return ctex(c, [6, 1]); })();
+const ODD_STRAP = new THREE.MeshStandardMaterial({ map: strapTex, roughness: 0.8 });
+const figs = [];
+const geoCache = {};
+function oddGeo() {
+  if (geoCache.torso) return geoCache;
+  const pts = [[0, .19], [.1, .2], [.17, .235], [.215, .3], [.232, .4], [.225, .5], [.205, .58], [.205, .66], [.215, .74], [.205, .82], [.17, .9], [.11, .955], [0, .975]].map(p => new THREE.Vector2(p[0], p[1]));
+  geoCache.torso = new THREE.LatheGeometry(pts, 36);
+  geoCache.prong = [-1, 1].map(s => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V3(s * .125, .88, 0), V3(s * .16, 1.1, 0), V3(s * .02, 1.19, 0)), 20, .042, 12));
+  geoCache.knot = new THREE.SphereGeometry(.05, 16, 12);
+  const sc = new THREE.CatmullRomCurve3([V3(0, 1.19, 0), V3(.03, 1.32, 0), V3(.1, 1.44, 0), V3(.21, 1.5, 0)]);
+  geoCache.strap = new THREE.TubeGeometry(sc, 24, .05, 12);
+  geoCache.strapEnd = sc.getPoint(1);
+  geoCache.cap = new THREE.SphereGeometry(.05, 14, 10);
+  geoCache.arm = new THREE.CapsuleGeometry(.05, .17, 6, 12);
+  geoCache.leg = new THREE.CapsuleGeometry(.068, .1, 6, 12);
+  geoCache.band = new THREE.TorusGeometry(.052, .006, 6, 20);
+  geoCache.lband = new THREE.TorusGeometry(.07, .007, 6, 20);
+  geoCache.eye = new THREE.CircleGeometry(.019, 16, PI, PI);
+  geoCache.lid = new THREE.CapsuleGeometry(.006, .036, 3, 6);
+  geoCache.mouth = new THREE.SphereGeometry(.016, 10, 8);
+  const wave = []; for (let i = 0; i <= 24; i++) { const x = -.1 + i * (.2 / 24); const y = .87 + Math.sin(i / 24 * PI * 4) * .01; const r = .185; wave.push(V3(x, y, Math.sqrt(Math.max(r * r - x * x, 0)) * .92 + .004)); }
+  geoCache.wave = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wave), 40, .005, 5);
+  return geoCache;
+}
+function oddinary(pose = 'stand', x = 0, y = 0, z = 0, ry = 0, s = 1, parent = scene) {
+  const G = oddGeo(), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const add = (geo, m, px, py, pz, p = body, ol = 0.011) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(px, py, pz); p.add(mesh); if (ol && m === ODD_W || ol && m === ODD_STRAP) outline(mesh, ol); return mesh; };
+  const torso = add(G.torso, ODD_W, 0, 0, 0); torso.scale.z = .92;
+  G.prong.forEach(p => add(p, ODD_W, 0, 0, 0, body, .009));
+  add(G.knot, ODD_W, 0, 1.19, 0, body, .009);
+  const st = add(G.strap, ODD_STRAP, 0, 0, 0, body, .008); st.scale.z = .75;
+  const cap = add(G.cap, ODD_STRAP, G.strapEnd.x, G.strapEnd.y, 0, body, .008); cap.scale.set(1.1, .9, .75);
+  add(G.wave, ODD_INK, 0, 0, 0, body, 0);
+  const face = new THREE.Group(); body.add(face);
+  [-1, 1].forEach(sx => {
+    const e = add(G.eye, ODD_INK, sx * .068, .755, .188, face, 0); e.rotation.z = sx * -.12;
+    const l = add(G.lid, ODD_INK, sx * .068, .757, .19, face, 0); l.rotation.z = PI / 2 + sx * -.12;
+  });
+  const mouth = add(G.mouth, ODD_INK, 0, .7, .192, face, 0); mouth.scale.set(1, .75, .4);
+  const arms = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * .2, .6, 0); body.add(p); add(G.arm, ODD_W, 0, -.13, 0, p, .01); add(G.band, ODD_INK, 0, -.2, 0, p, 0).rotation.x = PI / 2; p.rotation.z = sx * .22; return p; });
+  const legs = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * .1, .24, 0); body.add(p); add(G.leg, ODD_W, 0, -.1, 0, p, .01); add(G.lband, ODD_INK, 0, -.15, 0, p, 0).rotation.x = PI / 2; return p; });
+  const [L, Rr] = arms;
+  const seated = ['sit', 'sleep', 'backpack', 'sitphone'].includes(pose);
+  if (pose === 'wave') { Rr.rotation.z = 2.5; }
+  if (seated) { legs.forEach(l => l.rotation.x = -PI / 2); body.position.y = -.17; }
+  if (pose === 'sleep') { body.rotation.z = .22; face.position.y = -.01; }
+  if (pose === 'phone' || pose === 'sitphone') {
+    Rr.rotation.x = -1.2; Rr.rotation.z = -.2;
+    const ph = box(.07, .12, .012, COL.ink, 0, -.27, .02, Rr); ph.rotation.x = .3;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(.82, .84), glowMat(0xBFD6FF, 1.15)); scr.position.z = -.7; scr.rotation.y = PI; ph.add(scr); // lit screen faces the Oddinary
+  }
+  if (pose === 'reach') { Rr.rotation.z = 2.9; L.rotation.z = -.5; }
+  if (pose === 'hold') { Rr.rotation.z = PI - .04; L.rotation.z = -.3; }
+  if (pose === 'give') { arms.forEach((a, i) => { a.rotation.x = -1.35; a.rotation.z = (i ? -1 : 1) * .1; }); }
+  if (pose === 'backpack') { arms.forEach((a, i) => { a.rotation.x = -1.0; a.rotation.z = (i ? -1 : 1) * .5; }); const bp = new THREE.Mesh(new THREE.CapsuleGeometry(.13, .1, 6, 12), mat(0xBFC3C9)); bp.position.set(0, .5, .26); bp.scale.z = .7; body.add(bp); outline(bp, .01); }
+  if (pose === 'clean') { Rr.rotation.x = -1.3; Rr.rotation.z = -.1; box(.12, .08, .04, 0x7FC4E8, 0, -.27, 0, Rr); }
+  g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); parent.add(g);
+  if (!seated && y < .05) blob(0, 0, .6, .6, .006, g);
+  const f = { g, body, face, arms, legs, pose, t: Math.random() * 6, y0: y, ph: 0, pause: 0, i: 0 };
+  if (pose === 'sleep') { f.zzz = new THREE.Sprite(new THREE.SpriteMaterial({ map: zzzTex(), transparent: true, depthWrite: false })); f.zzz.position.set(.12, 1.3, .1); f.zzz.scale.setScalar(.16); g.add(f.zzz); }
+  figs.push(f); return f;
+}
+let _zzz;
+function zzzTex() {
+  if (_zzz) return _zzz;
+  const c = cvs(128, 128), g = c.getContext('2d'); g.textAlign = 'center'; g.lineJoin = 'round';
+  [[44, 96, 40], [82, 58, 30]].forEach(([x, y, s]) => { font(g, s, 800, 'Bricolage Grotesque'); g.lineWidth = 8; g.strokeStyle = '#17171C'; g.strokeText('z', x, y); g.fillStyle = '#F4F1EA'; g.fillText('z', x, y); });
+  return (_zzz = ctex(c));
+}
+// what each Oddinary does with its day
+function walkTo(f, path, speed = .55) { f.pose = 'walk'; f.path = path; f.i = 0; f.speed = speed; f.arms.forEach((a, i) => { a.rotation.set(0, 0, (i ? 1 : -1) * .22); }); }
+function animFig(f, t, dt) {
+  const T = t + f.t, [L, Rr] = f.arms, b = f.body;
+  switch (f.pose) {
+    case 'stand': b.position.y = Math.abs(Math.sin(T * 1.6)) * .018; b.rotation.y = Math.sin(T * .5) * .45 * sstep(.2, .8, Math.sin(T * .21)); break;
+    case 'phone': b.position.y = Math.abs(Math.sin(T * 1.3)) * .01; b.rotation.x = .05; Rr.rotation.x = -1.2 + Math.sin(T * 2.3) * .04 * (Math.sin(T * .7) > 0 ? 1 : 0); b.rotation.y = Math.sin(T * .31) * .12; break;
+    case 'wave': { const on = (T % 7) < 2.4; Rr.rotation.z += ((on ? 2.5 + Math.sin(T * 7) * .35 : .22) - Rr.rotation.z) * Math.min(dt * 7, 1); b.rotation.y = Math.sin(T * .6) * .2; b.position.y = Math.abs(Math.sin(T * 1.6)) * .018; break; }
+    case 'sleep': {
+      b.rotation.z = .22 + Math.sin(T * 1.1) * .035; b.rotation.x = Math.max(0, Math.sin(T * .37)) * .1;
+      if (f.zzz) { const c = (T * .45) % 1; f.zzz.position.y = 1.25 + c * .4; f.zzz.position.x = .12 + Math.sin(c * 6) * .04; f.zzz.material.opacity = Math.sin(c * PI); f.zzz.scale.setScalar(.1 + c * .12); }
+      break;
+    }
+    case 'sit': case 'sitphone': case 'backpack': {
+      const sw = Math.sin(T * 2.4) * .16 * (Math.sin(T * .4) > .2 ? 1 : 0);
+      f.legs[0].rotation.x = -PI / 2 + sw; f.legs[1].rotation.x = -PI / 2 - sw;
+      if (f.pose === 'sitphone') Rr.rotation.x = -1.2 + Math.sin(T * 2.3) * .04; else b.rotation.y = Math.sin(T * .35) * .15;
+      break;
+    }
+    case 'hold': b.rotation.z = Math.sin(t * .9) * .05; L.rotation.z = -.28 - Math.sin(t * .9) * .12; b.position.y = Math.abs(Math.sin(T * .9)) * .01; break;
+    case 'dance': {
+      const k = T * 4.2; b.position.y = Math.abs(Math.sin(k)) * .06; Rr.rotation.z = 1.5 + Math.sin(k) * .9; L.rotation.z = -1.5 + Math.sin(k + PI) * .9;
+      b.rotation.y = Math.sin(k * .5) * .5; f.legs[0].rotation.x = Math.min(0, -Math.sin(k)) * .5; f.legs[1].rotation.x = Math.min(0, Math.sin(k)) * .5; break;
+    }
+    case 'clean': Rr.rotation.z = -.05 + Math.sin(T * 5) * .32; b.rotation.y = Math.sin(T * 1.3) * .08; b.position.y = Math.abs(Math.sin(T * 2.5)) * .012; break;
+    case 'give': b.position.y = Math.abs(Math.sin(T * 1.6)) * .012; break;
+    case 'walk': {
+      if (f.pause > 0) {
+        f.pause -= dt; f.legs.forEach(l => l.rotation.x *= .85); L.rotation.x *= .85; if (!f.keepArm) Rr.rotation.x *= .85;
+        b.position.y *= .85; b.rotation.y = Math.sin(T * 1.4) * .55; break;
+      }
+      const p = f.path[f.i], dx = p[0] - f.g.position.x, dz = p[1] - f.g.position.z, d = Math.hypot(dx, dz);
+      if (d < .06) { f.i = (f.i + 1) % f.path.length; if (Math.random() < .4) f.pause = 1.2 + Math.random() * 2.6; break; }
+      const k = Math.min(f.speed * dt / d, 1);
+      f.g.position.x += dx * k; f.g.position.z += dz * k;
+      f.g.rotation.y = lerpA(f.g.rotation.y, Math.atan2(dx, dz), Math.min(dt * 5, 1));
+      f.ph += dt * f.speed * 10; const s = Math.sin(f.ph);
+      f.legs[0].rotation.x = s * .55; f.legs[1].rotation.x = -s * .55; L.rotation.x = -s * .4; if (!f.keepArm) Rr.rotation.x = s * .4;
+      b.position.y = Math.abs(Math.cos(f.ph)) * .035; b.rotation.y *= .9; break;
+    }
+  }
+}
+
+/* ================================================================
+   INTERACTION REGISTRY
+   ================================================================ */
+const clickables = [];  // meshes with userData.act
+const hotspots = [];    // {el, pos, zone, data}
+const seen = new Set();
+const state = { tappedIn: false, zones: new Set(), photo: false, sounds: 0, charm: false, track: [] };
+function clickable(mesh, act) { mesh.userData.act = act; clickables.push(mesh); mesh.traverse(o => { if (o !== mesh && o.isMesh) { o.userData.act = act; clickables.push(o); } }); return mesh; }
+function zoneOf(p) {
+  if (p.z > 1.7) return p.x < 26.8 ? 'platform' : 'exit';
+  if (p.x < 12.3) return 'sight'; if (p.x < 24.9) return 'touch'; return 'sound';
+}
+function hotspot(label, sub, pos, data) {
+  const el = document.createElement('button'); el.className = 'hs';
+  el.innerHTML = `<i></i><span>${label}${sub ? `<br><small>${sub}</small>` : ''}</span>`;
+  el.setAttribute('aria-label', `${label}. ${sub || ''}`);
+  $('hs').append(el);
+  const h = { el, pos: pos.clone ? pos : V3(...pos), zone: data.zone || zoneOf(V3(...pos)), data };
+  h.zone = data.zone || zoneOf(h.pos);
+  el.onclick = e => { e.stopPropagation(); activate(h); };
+  // in-world glow ring: "tap your card here"
+  h.mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: RING_TEX, color: new THREE.Color(COL.or).multiplyScalar(2.2), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  h.mark.position.copy(h.pos); h.mark.visible = false; h.mark.scale.setScalar(.16); scene.add(h.mark);
+  hotspots.push(h); return h;
+}
+function activate(h) {
+  h.el.classList.add('seen');
+  h.mark.material.color.set(0xFFFFFF).multiplyScalar(.9);
+  cardTap(h.pos, () => { if (h.data.act) h.data.act(h); else openCard(h.data); });
+}
+const RING_TEX = (() => { const c = cvs(128, 128), g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 30, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.62, 'rgba(255,255,255,.95)'); gr.addColorStop(.74, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return ctex(c); })();
+const DOT_TEX = (() => { const c = cvs(64, 64), g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return ctex(c); })();
+
+/* ================================================================
+   THE ODDI-LINK CARD: the Oddinaries' own travel card, held like a wand
+   ================================================================ */
+const cardCv = cvs(640, 404), cardG = cardCv.getContext('2d');
+let cardTexture = null;
+function storyCount() { return [...seen].filter(k => !['tapout', 'charm', 'msg'].includes(k)).length; }
+function drawCard() {
+  const g = cardG, W = 640, H = 404;
+  g.clearRect(0, 0, W, H);
+  g.save(); rr(g, 3, 3, W - 6, H - 6, 34); g.clip();
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#3E5BFF'); bg.addColorStop(1, '#1A27A0'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 28; g.beginPath(); g.arc(W - 70, 30, 170, 0, 7); g.stroke(); g.beginPath(); g.arc(W - 70, 30, 100, 0, 7); g.stroke();
+  // orange swoosh + line-colour stripes
+  g.fillStyle = '#FF6A2B'; g.beginPath(); g.moveTo(0, H * .8); g.bezierCurveTo(W * .3, H * .66, W * .62, H * .98, W, H * .72); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  LINES.forEach(([, col], i) => { g.fillStyle = col; g.fillRect(0, H - 36 + i * 6, W, 6); });
+  // the owner
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(W - 128, H - 150, 98, 0, 7); g.fill();
+  drawSK(g, POSE.stretch, W - 128, H - 52, 230);
+  // wordmark
+  font(g, 66, 800, 'Bricolage Grotesque'); g.fillStyle = '#fff'; g.fillText('ODDI-LINK', 32, 84);
+  font(g, 19, 700); g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText('THE ODDINARIES’ OWN TRAVEL CARD', 35, 116);
+  // chip + contactless mark
+  g.fillStyle = '#F6C324'; rr(g, 36, 142, 74, 56, 11); g.fill(); g.strokeStyle = '#B98C10'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(36, 170); g.lineTo(110, 170); g.moveTo(73, 142); g.lineTo(73, 198); g.moveTo(56, 156); g.lineTo(90, 156); g.moveTo(56, 184); g.lineTo(90, 184); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.lineCap = 'round';
+  [14, 26, 38].forEach(r => { g.beginPath(); g.arc(124, 170, r, -.7, .7); g.stroke(); });
+  // live counters
+  const n = storyCount(), cab = ['sight', 'touch', 'sound'].filter(z => state.zones.has(z)).length;
+  font(g, 17, 700); g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText('STORIES TAPPED', 36, 244); g.fillText('CABINS', 230, 244);
+  font(g, 58, 800, 'Bricolage Grotesque'); g.fillStyle = '#fff'; g.fillText(String(n), 34, 300); g.fillText(`${cab}/3`, 228, 300);
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; rr(g, 4.5, 4.5, W - 9, H - 9, 33); g.stroke();
+  if (cardTexture) cardTexture.needsUpdate = true;
+}
+cardTexture = ctex(cardCv);
+const CARD_W = .096;
+const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W, CARD_W * 404 / 640), new THREE.MeshBasicMaterial({ map: cardTexture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+cardMesh.renderOrder = 999; cardMesh.frustumCulled = false; cam.add(cardMesh);
+let cardReady = false, tapAnim = null, cardFlash = 0, bobPh = 0;
+const hand = { phase: 'hold', t: 0, giver: null };
+const restQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3, -.34, .1));
+const tapQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.0, -.05, 0));
+const giveQ = new THREE.Quaternion();
+const cv0 = new THREE.Vector3(), cv1 = new THREE.Vector3(), cv2 = new THREE.Vector3();
+function cardRest(out) {
+  const d = .26, tv = Math.tan(cam.fov * PI / 360), th = tv * cam.aspect;
+  return out.set(Math.min(th * d * .6, .19), -tv * d * .4, -d);
+}
+function cardTap(target, cb) {
+  if (!cardReady) { cb(); return; }
+  if (tapAnim && !tapAnim.fired) tapAnim.cb();
+  tapAnim = { t: 0, target: target.clone(), cb, fired: false };
+}
+// sparkles and ring bursts
+const fx = [];
+function spark(tex, hex, k, pos, o) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(hex).multiplyScalar(k), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: o.depthTest ?? true }));
+  s.position.copy(pos); s.scale.setScalar(o.s0); s.renderOrder = 998; scene.add(s); fx.push({ s, t: o.delay ? -o.delay : 0, ...o, p0: pos.clone() });
+}
+function burst(from, to) {
+  for (let i = 0; i < 12; i++) spark(DOT_TEX, i % 3 ? COL.or : 0xFFFFFF, 2.4, from, { to, delay: i * .025, dur: .34, s0: .035, s1: .02, depthTest: false, jit: (Math.random() - .5) * .12 });
+  spark(RING_TEX, COL.or, 2.6, to, { delay: .3, dur: .6, s0: .05, s1: .65 });
+  spark(RING_TEX, 0xFFFFFF, 1.6, to, { delay: .38, dur: .5, s0: .04, s1: .4 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; spark(DOT_TEX, LINES[i % 6][1], 2.2, to, { delay: .3, dur: .55, s0: .05, s1: .01, out: V3(Math.cos(a), Math.sin(a) * .8 + .3, Math.sin(a)).multiplyScalar(.35) }); }
+}
+function updateFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.t += dt;
+    if (f.t < 0) { f.s.visible = false; continue; }
+    f.s.visible = true; const p = Math.min(f.t / f.dur, 1), e = 1 - (1 - p) ** 2;
+    if (f.to) { f.s.position.lerpVectors(f.p0, f.to, e); f.s.position.y += Math.sin(p * PI) * (.08 + (f.jit || 0)); f.s.position.x += Math.sin(p * PI) * (f.jit || 0); }
+    if (f.out) f.s.position.copy(f.p0).addScaledVector(f.out, e);
+    f.s.scale.setScalar(f.s0 + (f.s1 - f.s0) * e); f.s.material.opacity = f.to ? 1 - p * .3 : 1 - p;
+    if (p >= 1) { scene.remove(f.s); f.s.material.dispose(); fx.splice(i, 1); }
+  }
+}
+function handWorld(out) {
+  const gv = hand.giver; gv.g.updateMatrixWorld(true);
+  out.set(0, -.25, .02); gv.arms[1].localToWorld(out);
+  cv2.set(0, -.25, .02); gv.arms[0].localToWorld(cv2);
+  return out.add(cv2).multiplyScalar(.5).add(cv2.set(0, .04, 0));
+}
+function updateCardRig(dt, t, moving) {
+  cam.updateMatrixWorld();
+  cardRest(cv0);
+  bobPh += dt * (moving ? 7 : 0);
+  cv0.x += Math.sin(t * .9) * .0018 + Math.sin(bobPh * .5) * .003; cv0.y += Math.sin(t * 1.7) * .002 + Math.abs(Math.sin(bobPh)) * .004;
+  if (hand.phase !== 'done' && hand.giver) {
+    if (hand.phase === 'go') hand.t += dt;
+    const k = sstep(.7, 2.2, hand.t);
+    handWorld(cv1); cam.worldToLocal(cv1);
+    cardMesh.position.lerpVectors(cv1, cv0, k);
+    cardMesh.quaternion.slerpQuaternions(giveQ, restQ, k);
+    cardMesh.scale.setScalar(1 + (1 - k) * 1.6);
+    if (k > .25 && hand.giver.pose === 'give') { hand.giver.pose = 'wave'; hand.giver.arms.forEach((a, i) => { a.rotation.x = 0; a.rotation.z = (i ? 1 : -1) * .22; }); }
+    if (k >= 1) { hand.phase = 'done'; cardReady = true; cardFlash = 1; setTimeout(() => walkTo(hand.giver, [[10.2, 9.5], [22, 9.5], [22, 7.0], [10.2, 7.0]]), 2600); }
+    return;
+  }
+  let q = restQ;
+  cardMesh.position.copy(cv0);
+  if (tapAnim) {
+    tapAnim.t += dt; const p = tapAnim.t / .78, a = Math.sin(Math.min(p, 1) * PI);
+    cv1.copy(tapAnim.target); cam.worldToLocal(cv1); cv1.normalize().multiplyScalar(.3); cv1.y -= .02;
+    cardMesh.position.lerp(cv1, a * .72);
+    q = restQ.clone().slerp(tapQ, a);
+    if (p > .34 && !tapAnim.fired) {
+      tapAnim.fired = true; cardFlash = 1; playSound('card', false, true);
+      const from = cardMesh.getWorldPosition(V3()); burst(from, tapAnim.target);
+      tapAnim.cb();
+    }
+    if (p >= 1) tapAnim = null;
+  }
+  cardMesh.quaternion.copy(q);
+  cardMesh.scale.setScalar(1);
+  cardFlash = Math.max(0, cardFlash - dt * 2.2);
+  cardMesh.material.color.setScalar(1 + cardFlash * .9);
+}
+
+/* ================================================================
+   BUILD: PLATFORM (our world)
+   ================================================================ */
+function buildPlatform() {
+  const gm = new THREE.MeshStandardMaterial({ map: ctex(graniteTex, [14, 5]), roughness: .35, metalness: 0 });
+  span(-1.6, 26.8, -.3, 0, 1.75, 12, gm);                       // floor
+  span(-1.6, 26.8, -.3, 0, 1.75, 1.95, 0x6A665E);                // edge stone
+  span(-1.6, 26.8, .002, .008, 1.95, 2.0, glowMat(0xFFD9A0, 1.6)); // platform-edge LED line
+  // tactile warning strip
+  const tc = cvs(256, 64), tg = tc.getContext('2d'); tg.fillStyle = '#F2C230'; tg.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { tg.fillStyle = '#D9A815'; tg.beginPath(); tg.arc(16 + i * 32, 16 + j * 32, 9, 0, 7); tg.fill(); tg.fillStyle = '#FFD94F'; tg.beginPath(); tg.arc(14 + i * 32, 14 + j * 32, 6, 0, 7); tg.fill(); }
+  const tm = new THREE.Mesh(new THREE.PlaneGeometry(28.4, .4), new THREE.MeshStandardMaterial({ map: ctex(tc, [28, 1]), roughness: .7 }));
+  tm.rotation.x = -PI / 2; tm.position.set(12.6, .004, 2.25); scene.add(tm);
+  // trackbed
+  span(-1.6, 34.8, -1.3, -1.2, -3, 1.75, 0x5D5B58);
+  [-0.72, 0.72].forEach(z => span(-1.6, 34.8, -1.2, -1.08, z - .04, z + .04, 0x9A9EA4));
+  // ceiling + light lines
+  span(-1.6, 26.8, 4.2, 4.35, -3, 12, COL.ceil);
+  for (let z = 3; z < 12; z += 2.2) span(-1.4, 26.6, 4.16, 4.2, z, z + .12, glowMat(0xFFE6C4, 1.12));
+  // walls: back, portal end
+  span(-1.6, 26.8, 0, 4.2, 11.8, 12, COL.wall);
+  span(-1.9, -1.6, -1.3, 4.35, -3, 12, COL.wall);
+  // track-side wall behind the train (other side)
+  span(-1.6, 34.8, -1.3, 4.35, -3.4, -3.2, 0x1E1D24);
+  // columns with a warm up-light ring
+  [9.5, 17.5].forEach(x => { cyl(.32, 4.2, 0x3A3842, x, 2.1, 8.4, 28); cyl(.34, .04, glowMat(0xFFD9A0, 1.5), x, .1, 8.4, 28); blob(x, 8.4, 1.4, 1.4); });
+  // warm downlights: the platform is "our world", a touch brighter than the train
+  [[5, 8], [13.5, 8], [21.5, 8]].forEach(([x, z]) => { const l = new THREE.PointLight(0xFFDDB0, 14, 7, 1.3); l.position.set(x, 3.7, z); scene.add(l); });
+
+  // ---- exhibition title wall ----
+  const W = 3000, H = 760, c = cvs(W, H), g = c.getContext('2d');
+  g.fillStyle = '#1A1920'; g.fillRect(0, 0, W, H);
+  // line map motif, glowing
+  LINES.forEach(([, col], i) => { g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); const y = 560 + i * 26; g.moveTo(-10, y); g.lineTo(1600 + i * 30, y); g.lineTo(1760 + i * 30, y - 160); g.lineTo(W + 10, y - 160); g.stroke(); });
+  g.shadowBlur = 0;
+  [300, 900, 1500, 2100, 2700].forEach((x, i) => { const y = x < 1700 ? 560 + 65 : 400 + 65; g.fillStyle = '#1A1920'; g.strokeStyle = '#F4F1EA'; g.lineWidth = 10; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.stroke(); font(g, 34, 700); g.fillStyle = '#F4F1EA'; g.textAlign = 'center'; g.fillText(['Platform', 'Sight', 'Touch', 'Sound', 'Exit'][i], x, y + 86); });
+  font(g, 64, 700); g.textAlign = 'left'; g.fillStyle = '#FF6A2B'; g.fillText('NEXT STOP', 120, 150);
+  font(g, 250, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.shadowColor = 'rgba(255,106,43,.45)'; g.shadowBlur = 40; g.fillText('ODDINARY', 110, 360); g.shadowBlur = 0;
+  font(g, 52, 500); g.fillStyle = '#A9A6B3'; g.fillText('Making the mundane new again.', 124, 440);
+  drawSK(g, POSE.surprise, 1700, 330, 300); drawSK(g, POSE.phone, 2080, 330, 290); drawSK(g, POSE.dance, 2440, 330, 300, true); drawSK(g, POSE.stretch, 2800, 330, 290);
+  panel(c, 15.6, 3.95, 7.2, 2.05, 11.79, FACE.nz, { basic: true });
+
+  // phase 1 comic panels (upload) on the back wall
+  [16.6, 20, 23.4].forEach((x, i) => artPanel(`Phase 1 comic strip ${i + 1}`, 3, 2, x, 2.1, 11.78, FACE.nz));
+
+  // SG-style wayfinding sign (black board, line badge)
+  const sc = cvs(1400, 220), sg = sc.getContext('2d'); sg.fillStyle = '#1E1E22'; rr(sg, 0, 0, 1400, 220, 26); sg.fill();
+  sg.fillStyle = '#FF6A2B'; rr(sg, 40, 50, 150, 120, 18); sg.fill(); font(sg, 72, 800, 'Bricolage Grotesque'); sg.fillStyle = '#17171C'; sg.textAlign = 'center'; sg.fillText('OD', 115, 136);
+  sg.textAlign = 'left'; font(sg, 70, 700); sg.fillStyle = '#fff'; sg.fillText('Oddinary Line', 230, 105); font(sg, 42, 500); sg.fillStyle = '#C9C6BE'; sg.fillText('Towards  Sight  ›  Touch  ›  Sound  ›  Exit', 232, 168);
+  panel(sc, 4.2, .66, 13, 3.45, 6.5, FACE.pz, { basic: true });
+  const sc2 = cvs(1400, 220), sg2 = sc2.getContext('2d'); sg2.drawImage(sc, 0, 0); panel(sc2, 4.2, .66, 13, 3.45, 6.49, FACE.nz, { basic: true });
+
+  // RATIS-style arrival board
+  const rc = cvs(900, 260), rg = rc.getContext('2d'); rg.fillStyle = '#17171C'; rr(rg, 0, 0, 900, 260, 20); rg.fill();
+  font(rg, 40, 700); rg.fillStyle = '#FF6A2B'; rg.fillText('NEXT TRAIN', 40, 70); rg.fillStyle = '#fff'; font(rg, 76, 800, 'Bricolage Grotesque'); rg.fillText('Oddinary', 40, 160); font(rg, 40, 500); rg.fillStyle = '#C9C6BE'; rg.fillText('from another world', 40, 215);
+  rg.textAlign = 'right'; font(rg, 96, 800, 'Bricolage Grotesque'); rg.fillStyle = '#9BE38B'; rg.fillText('Arr', 860, 170);
+  const rb = panel(rc, 1.7, .49, 1.2, 3.3, 3.2, FACE.pz, { basic: true }); span(1.18, 1.22, 3.55, 4.16, 3.18, 3.22, 0x9A9EA4);
+
+  // platform benches
+  [[12.5, 10.6], [20.5, 10.6]].forEach(([x, z]) => {
+    span(x - 1, x + 1, .42, .47, z - .22, z + .22, mat(0xB8BEC6, { metalness: .6, roughness: .35 }));
+    span(x - 1, x + 1, .47, .9, z + .2, z + .24, mat(0xB8BEC6, { metalness: .6, roughness: .35 }));
+    [-0.85, 0.85].forEach(dx => span(x + dx - .03, x + dx + .03, 0, .45, z - .2, z + .2, 0x8C9198));
+    blob(x, z, 2.4, .9);
+  });
+
+  // ---- tap-in gantry ----
+  const gateM = mat(0xE6E7E9, { roughness: .35, metalness: .25 });
+  [1.65, 2.55, 3.45, 4.35].forEach((x, i) => {
+    span(x - .12, x + .12, 0, 1.0, 4.6, 5.9, gateM);
+    span(x - .125, x + .125, .98, 1.02, 4.6, 5.9, 0x2A2A30);
+    blob(x, 5.25, .7, 1.7);
+    // reader pad
+    const rd = span(x - .1, x + .1, 1.02, 1.05, 5.55, 5.8, glowMat(COL.bl, 2.2));
+    span(x - .126, x + .126, .2, .24, 4.6, 5.9, glowMat(0x5B78FF, 1.6)); // side light band
+    if (i < 3) { // flaps
+      const fl = span(x + .12, x + .4, .55, .85, 5.2, 5.24, mat(0xFF8C5A, { transparent: true, opacity: .85 })); fl.userData.flap = true; gateFlaps.push(fl);
+    }
+  });
+  const gateHS = hotspot('Tap in', 'Start your ride', V3(3.45, 1.35, 5.7), {
+    zone: 'platform', key: 'tapin', tag: 'Platform · Tap in', color: '#2E4BFF',
+    title: 'Tap in with an Oddinary’s card',
+    do: 'At the entrance an Oddinary hands you its own ODDI-LINK card. Tap it at the gantry, like any MRT trip, then tap it on anything that glows.',
+    why: 'The card goes with you through the whole train. Each tap unlocks a story about an ordinary thing: why it exists, and who made it. Tap out at the end for your ride summary.',
+    who: 'You, the rider',
+    note: 'Proposed visitor mechanic: a physical card with a tag that tap points in every cabin can read. Card design to come.',
+    act: h => { state.tappedIn = true; tapFx('platform'); gateOpen = 1; openCard(h.data); },
+  });
+
+  // Oddinaries on the platform
+  oddinary('phone', 5.3, 0, 6.6, -0.3);
+  oddinary('backpack', 12.5, .47, 10.42, PI, 1);
+  oddinary('sitphone', 20.9, .47, 10.42, PI, 1);
+  const w = oddinary('wave', 2.2, 0, 7.0, 0.5);
+  // the one who hands you its card, right in front of where you start
+  hand.giver = oddinary('give', 6.4, 0, 8.65, .72);
+  // commuters going about their day
+  walkTo(oddinary('stand', 22, 0, 9.5, 0), [[22, 7.0], [10.2, 7.0], [10.2, 9.5], [22, 9.5]], .5);
+  const w2 = oddinary('phone', 14, 0, 7.0, 0); walkTo(w2, [[10.2, 7.0], [10.2, 9.5], [22, 9.5], [22, 7.0]], .32); w2.arms[1].rotation.set(-1.2, 0, -.2); w2.keepArm = true;
+  hotspot('Meet the Oddinaries', 'Residents of another world', V3(2.2, 1.55, 7.0), {
+    zone: 'platform', key: 'meet', tag: 'Platform · Characters', color: '#FF6A2B',
+    title: 'Meet the Oddinaries',
+    do: 'Say hi. They nap, scroll and cling to poles, same as you.',
+    why: 'They come from another world but live everyday MRT life, just like youths. They never preach or teach. They just ride, and get a bit odd about it.',
+    who: 'Bukit Botaks (character design)',
+    note: 'Placeholder 3D figures built from our sketches. Final mascot art to come.',
+  });
+}
+const gateFlaps = []; let gateOpen = 0;
+
+/* ---------- portal ---------- */
+let portalDisc, portalRing;
+function buildPortal() {
+  const grp = new THREE.Group(); grp.position.set(-1.25, 1.35, 0); grp.rotation.y = PI / 2; scene.add(grp);
+  // disc: their world, soft pastel rings
+  const c = cvs(1024, 1024), g = c.getContext('2d');
+  const bg = g.createRadialGradient(512, 512, 30, 512, 512, 512); bg.addColorStop(0, '#FFE7CF'); bg.addColorStop(.18, '#7A4C8C'); bg.addColorStop(.55, '#2A2150'); bg.addColorStop(1, '#120F22'); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
+  LINES.forEach(([, col], i) => { g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 24; g.globalAlpha = .85; g.lineWidth = 12; g.setLineDash([180 + i * 40, 70]); g.beginPath(); g.arc(512, 512, 150 + i * 58, i, i + 5.6); g.stroke(); });
+  g.setLineDash([]); g.globalAlpha = 1; g.shadowBlur = 0;
+  for (let i = 0; i < 70; i++) { const a = Math.random() * 7, r = 110 + Math.random() * 390; g.fillStyle = i % 3 ? 'rgba(255,255,255,.85)' : '#FFB98F'; g.beginPath(); g.arc(512 + Math.cos(a) * r, 512 + Math.sin(a) * r, 2 + Math.random() * 5, 0, 7); g.fill(); }
+  portalDisc = new THREE.Mesh(new THREE.CircleGeometry(2.45, 64), new THREE.MeshBasicMaterial({ map: ctex(c), toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.25) }));
+  grp.add(portalDisc);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(2.86, .025, 8, 96), glowMat(COL.or, 3)); halo.position.z = .05; grp.add(halo);
+  const pl = new THREE.PointLight(0xB07CFF, 10, 9, 1.4); pl.position.set(0, 0, 1.2); grp.add(pl);
+  // ring of line colours with station dots
+  portalRing = new THREE.Group(); grp.add(portalRing);
+  LINES.forEach(([, col], i) => {
+    const seg = new THREE.Mesh(new THREE.TorusGeometry(2.6, .2, 20, 40, PI * 2 / 6 - .04), mat(new THREE.Color(col).getHex(), { roughness: .4 }));
+    seg.rotation.z = i * PI * 2 / 6; portalRing.add(seg); outline(seg, .025);
+    const a = i * PI * 2 / 6; const dot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .48, 24), mat(0xFFFFFF)); dot.rotation.x = PI / 2; dot.position.set(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0); portalRing.add(dot); outline(dot, .04);
+  });
+  portalRing.position.z = .1;
+  // their world painted on the end wall, so the portal opens onto it
+  const mw = worldCanvas(2048, 640);
+  const mural = new THREE.Mesh(new THREE.PlaneGeometry(15, 4.7), new THREE.MeshBasicMaterial({ map: ctex(mw), toneMapped: false }));
+  mural.position.set(-1.58, 2.05, 4.5); mural.rotation.y = PI / 2; scene.add(mural);
+  // floor guide line: an orange MRT line from the start to the gantry, with station dots
+  const fl = [[8.2, 10.2], [5.6, 10.2], [3.0, 7.6], [3.0, 6.2]];
+  const flm = glowMat(COL.or, 1.5);
+  for (let k = 0; k < fl.length - 1; k++) {
+    const [x0, z0] = fl[k], [x1, z1] = fl[k + 1], len = Math.hypot(x1 - x0, z1 - z0);
+    const seg = box(len + .22, .01, .22, flm, (x0 + x1) / 2, .006, (z0 + z1) / 2); seg.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+  }
+  fl.forEach(([x, z]) => { const d = cyl(.17, .016, glowMat(0xFFF1DC, 1.3), x, .009, z, 28); const r = new THREE.Mesh(new THREE.RingGeometry(.15, .2, 32), new THREE.MeshBasicMaterial({ color: COL.ink })); r.rotation.x = -PI / 2; r.position.set(x, .018, z); scene.add(r); });
+  hotspot('The portal', 'Their train arrives', V3(-0.6, 3.6, 2.6), {
+    zone: 'platform', key: 'portal', tag: 'Platform · Portal', color: '#9900AA',
+    title: 'Their train, our world',
+    do: 'Watch the Oddinaries’ train glide out of the portal, then step on board.',
+    why: 'It is the same MRT you ride every day, from a world where everything ordinary gets seen fresh. Magical, not a crash: no fire, no damage, just a surprise in a public space.',
+    who: 'Exhibition designers and set builders',
+    note: 'Proposed for a busy interchange concourse, subject to operator approval. A school showcase is the prototype.',
+  });
+}
+
+/* ================================================================
+   BUILD: THE TRAIN
+   ================================================================ */
+const FRP = () => mat(COL.frp, { roughness: .45 });
+const STEEL = () => mat(COL.steel, { metalness: .85, roughness: .25 });
+const GLASS = new THREE.MeshStandardMaterial({ color: 0xBFD6E6, roughness: .05, metalness: 0, transparent: true, opacity: .22, depthWrite: false });
+const LIVERY_BAND = (() => { const c = cvs(8, 128), g = c.getContext('2d'); LINES.forEach(([, col], i) => { g.fillStyle = col; g.fillRect(0, i * 21, 8, 21); }); return ctex(c); })();
+
+function wallSide(car, side) {
+  // side = +1 platform side, -1 far side. Builds inner FRP wall + outer livery with window holes and door gaps.
+  const zi = side * IW, zo = side * 1.62;
+  const zIn0 = side > 0 ? zi : zi - .06, zIn1 = side > 0 ? zi + .06 : zi;
+  const zOut0 = side > 0 ? 1.56 : -1.62, zOut1 = side > 0 ? 1.62 : -1.56;
+  const dlist = side > 0 ? car.doors : (car.farDoors ?? car.doors);
+  const doors = dlist.map(d => [d - .68, d + .68]);
+  const gaps = (x0, x1) => { const out = []; let cur = x0; doors.forEach(([a, b]) => { if (b > x0 && a < x1) { if (a > cur) out.push([cur, a]); cur = b; } }); if (cur < x1) out.push([cur, x1]); return out; };
+  const fr = FRP(), white = mat(0xFAFAF8, { roughness: .3 }), dark = mat(0x26262C, { roughness: .3 });
+  for (const [a, b] of gaps(car.x0, car.x1)) {
+    span(a, b, 0, .95, zIn0, zIn1, fr); span(a, b, 1.88, CH, zIn0, zIn1, fr);
+    span(a, b, -.55, .95, zOut0, zOut1, white); span(a, b, 1.88, 2.42, zOut0, zOut1, white);
+    // livery colour stripe
+    const st = new THREE.Mesh(new THREE.PlaneGeometry(b - a, .26), new THREE.MeshStandardMaterial({ map: LIVERY_BAND, roughness: .4 }));
+    st.position.set((a + b) / 2, .62, side * 1.625); st.rotation.y = side > 0 ? 0 : PI; scene.add(st);
+    // windows + pillars in the middle band
+    const n = Math.max(1, Math.round((b - a) / 1.7)), wl = (b - a) / n;
+    for (let k = 0; k < n; k++) {
+      const x0 = a + k * wl;
+      span(x0, x0 + .14, .95, 1.88, zIn0, zIn1, fr); span(x0 + wl - .14, x0 + wl, .95, 1.88, zIn0, zIn1, fr);
+      span(x0, x0 + .14, .95, 1.88, zOut0, zOut1, dark); span(x0 + wl - .14, x0 + wl, .95, 1.88, zOut0, zOut1, dark);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(wl - .28, .93), GLASS); gl.position.set(x0 + wl / 2, 1.415, side * 1.5); scene.add(gl);
+      windows.push({ car: car.key, side, x0: x0 + .14, x1: x0 + wl - .14 });
+    }
+  }
+  // doors
+  dlist.forEach(dx => {
+    const isOpen = side > 0 && car.open.includes(dx);
+    span(dx - .72, dx + .72, 1.9, CH, zIn0, zIn1, fr);
+    span(dx - .72, dx + .72, 1.9, 2.42, zOut0, zOut1, white);
+    if (!isOpen) {
+      [-1, 1].forEach(s => {
+        const leaf = span(s < 0 ? dx - .66 : dx + .01, s < 0 ? dx - .01 : dx + .66, 0, 1.9, side * 1.47 - .03, side * 1.47 + .03, mat(0x7C808C, { roughness: .35, metalness: .25 }));
+        const gl = new THREE.Mesh(new THREE.PlaneGeometry(.42, .8), mat(0x9FB6C6, { roughness: .1 })); gl.position.set(dx + s * .33, 1.4, side * (1.47 - .035)); gl.rotation.y = side > 0 ? PI : 0; scene.add(gl);
+      });
+      // rubber edge seam
+      const rub = span(dx - .018, dx + .018, 0, 1.9, side * 1.47 - .045, side * 1.47 + .045, mat(0x2A2A2E, { roughness: .9 }));
+      doorEdges.push({ car: car.key, side, x: dx, mesh: rub });
+    } else {
+      span(dx - .72, dx - .64, 0, 1.9, zIn0, zIn1, mat(0xC8CBD0, { metalness: .4 }));
+      span(dx + .64, dx + .72, 0, 1.9, zIn0, zIn1, mat(0xC8CBD0, { metalness: .4 }));
+    }
+    // red door-closing light + STARiS-style route panel above door (inside)
+    const lt = span(dx - .05, dx + .05, 2.2, 2.26, side * (IW - .04) - .02, side * (IW - .04) + .02, mat(0xE1251B, { emissive: 0xE1251B, emissiveIntensity: .7 }));
+    const sp = panel(staris(car), 1.25, .26, dx, 2.03, side * (IW - .01), side > 0 ? PI : 0, { basic: true });
+    // grab handles at doorway
+    [-.78, .78].forEach(o => { const p = cyl(.018, .9, STEEL(), dx + o, 1.25, side * (IW - .08), 12); });
+    // soft vertical LED strips framing every door, in the cabin's colour
+    [-.745, .745].forEach(o => span(dx + o - .012, dx + o + .012, .12, 1.86, side * (IW - .012) - .006, side * (IW - .012) + .006, glowMat(car.acc, 1.5)));
+  });
+}
+const windows = [], doorEdges = [];
+const starisCache = {};
+function staris(car) {
+  if (starisCache[car.key]) return starisCache[car.key];
+  const c = cvs(1250, 260), g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 1250, 260);
+  g.fillStyle = '#17171C'; g.fillRect(0, 0, 1250, 56); font(g, 34, 700); g.fillStyle = '#fff'; g.fillText('ODDINARY LINE', 24, 40); g.textAlign = 'right'; g.fillStyle = '#FF6A2B'; g.fillText(`Now: ${car.name}`, 1226, 40);
+  const names = ['Platform', 'Sight', 'Touch', 'Sound', 'Exit'], cur = names.indexOf(car.name);
+  g.fillStyle = '#FF6A2B'; g.fillRect(110, 136, 1030, 18);
+  names.forEach((n, i) => { const x = 110 + i * 257.5; g.fillStyle = i === cur ? '#FF6A2B' : '#fff'; g.strokeStyle = '#17171C'; g.lineWidth = 9; g.beginPath(); g.arc(x, 145, i === cur ? 30 : 22, 0, 7); g.fill(); g.stroke(); font(g, 32, i === cur ? 800 : 500); g.fillStyle = '#17171C'; g.textAlign = 'center'; g.fillText(n, x, 230); });
+  return (starisCache[car.key] = ctex(c));
+}
+
+function buildCar(car, idx) {
+  const L = car.x1 - car.x0, xc = (car.x0 + car.x1) / 2;
+  // floor + ceiling
+  const fm = new THREE.MeshStandardMaterial({ map: ctex(floorTex, [L / 2, 1.5]), roughness: .32, metalness: .1 });
+  span(car.x0, car.x1, -.06, 0, -IW, IW, fm);
+  span(car.x0, car.x1, CH, CH + .05, -IW, IW, mat(COL.ceil, { roughness: .5 }));
+  // cove panels, warm diffusers and accent LED lines
+  [-1, 1].forEach(s => {
+    const cove = span(car.x0, car.x1, 2.1, 2.14, s * (IW - .28) - .28, s * (IW - .28) + .28, FRP()); cove.rotation.x = s * .5;
+    span(car.x0 + .2, car.x1 - .2, 2.31, 2.34, s * .55 - .07, s * .55 + .07, glowMat(0xFFE4C2, 1.05));
+    span(car.x0 + .1, car.x1 - .1, 2.255, 2.27, s * (IW - .015) - .006, s * (IW - .015) + .006, glowMat(car.acc, 1.5));
+  });
+  span(car.x0 + .2, car.x1 - .2, 2.32, 2.345, -.035, .035, glowMat(car.acc, 1.6));
+  // glowing dot path down the aisle
+  for (let x = car.x0 + .35; x < car.x1 - .2; x += .55) inst('aisle' + car.key, AISLE_DOT, glowMat(car.acc, 1.5), V3(x, .004, 0));
+  const pl = new THREE.PointLight(0xFFDDB8, 3.6 * Math.min(1, L / 9), 8, 1.6); pl.position.set(xc, 1.75, 0); scene.add(pl);
+  const pa = new THREE.PointLight(car.acc, 3.5 * Math.min(1, L / 12), 7, 1.7); pa.position.set(xc, 1.0, 0); scene.add(pa);
+  // exterior glow: violet under the body, a thin orange roof line
+  [-1, 1].forEach(s => {
+    span(car.x0 + .1, car.x1 - .1, -.53, -.5, s * 1.625 - .008, s * 1.625 + .008, glowMat(0x8C6BFF, 2.2));
+    span(car.x0 + .1, car.x1 - .1, 2.43, 2.45, s * 1.6 - .008, s * 1.6 + .008, glowMat(COL.or, 1.6));
+  });
+  wallSide(car, 1); wallSide(car, -1);
+  // handrails + straps (3 rows on real NSEWL trains; 2 here keep sightlines clear)
+  [-0.62, 0.62].forEach(z => {
+    const rail = cyl(.017, L - .6, STEEL(), xc, 2.08, z, 12); rail.rotation.z = PI / 2;
+    for (let x = car.x0 + .5; x < car.x1 - .4; x += .52) strapAt(x, z);
+  });
+  // exterior roof + underframe
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, L, 28, 1, false, 0, PI), mat(0xEDEDEA, { roughness: .5 }));
+  roof.geometry.rotateZ(PI / 2); roof.scale.set(1, .5, 1.62); roof.position.set(xc, 2.42, 0); scene.add(roof);
+  span(car.x0, car.x1, -.75, -.55, -1.45, 1.45, 0x3A3A40);
+  // car number near gangway
+  const nc = cvs(256, 80), ng = nc.getContext('2d'); ng.fillStyle = '#FBF9F4'; ng.fillRect(0, 0, 256, 80); font(ng, 52, 700); ng.fillStyle = '#17171C'; ng.textAlign = 'center'; ng.fillText(car.no, 128, 58);
+  panel(nc, .32, .1, car.x0 + .06, 2.05, .9, FACE.px);
+  // side livery logotype
+  const lc = cvs(1400, 200), lg = lc.getContext('2d'); font(lg, 150, 800, 'Bricolage Grotesque'); lg.fillStyle = '#17171C'; lg.fillText('ODDINARY', 10, 155); font(lg, 54, 700); lg.fillStyle = car.accent; lg.fillText(`${idx + 1} · ${car.name.toUpperCase()}`, 840, 150);
+  if (idx < 2) panel(lc, 2.6, .37, xc, .22, 1.63, 0, { transparent: true });
+}
+
+const AISLE_DOT = new THREE.CircleGeometry(.03, 16).rotateX(-PI / 2);
+const strapGeo = new THREE.BoxGeometry(.034, .2, .012);
+function triCurve(w, h, r) {
+  const A = new THREE.Vector2(0, 0), B = new THREE.Vector2(-w / 2, -h), C = new THREE.Vector2(w / 2, -h);
+  const pts = [];
+  [[A, B, C], [B, C, A], [C, A, B]].forEach(([p, n, q]) => { const a = p.clone().lerp(q, r), b = p.clone().lerp(n, r); pts.push(V3(a.x, a.y, 0), V3(p.x * .9 + (a.x + b.x) * .05, p.y * .9 + (a.y + b.y) * .05, 0), V3(b.x, b.y, 0)); });
+  return new THREE.CatmullRomCurve3(pts, true, 'centripetal', .5);
+}
+const handleGeo = new THREE.TubeGeometry(triCurve(.14, .13, .22), 48, .012, 8, true);
+function strapAt(x, z) {
+  inst('strap', strapGeo, mat(0xA9A9B3, { roughness: .8 }), V3(x, 1.97, z));
+  inst('handle', handleGeo, mat(COL.yel, { roughness: .35 }), V3(x, 1.87, z), PI / 2);
+}
+
+function seatGeo() {
+  if (geoCache.seat) return geoCache.seat;
+  const s = new THREE.Shape();
+  s.moveTo(.03, .40); s.lineTo(.46, .40); s.quadraticCurveTo(.5, .4, .5, .44); s.lineTo(.49, .465); s.lineTo(.13, .47);
+  s.quadraticCurveTo(.1, .48, .1, .52); s.lineTo(.1, .93); s.quadraticCurveTo(.09, .985, .045, .975); s.lineTo(.03, .96); s.lineTo(.03, .40);
+  const g = new THREE.ExtrudeGeometry(s, { depth: .44, bevelEnabled: true, bevelSize: .012, bevelThickness: .014, bevelSegments: 2, curveSegments: 6 });
+  g.rotateY(-PI / 2); // shape x -> world z, extrusion -> world -x
+  return (geoCache.seat = g);
+}
+function bench(x0, n, side, car, priorityEnds = true) {
+  const g = seatGeo();
+  for (let i = 0; i < n; i++) {
+    const pri = priorityEnds && (i === 0 || i === n - 1);
+    const col = pri ? car.seatP : car.seat;
+    if (side < 0) inst('seat' + col, g, mat(col, { roughness: .28 }), V3(x0 + .46 + i * .48, 0, -IW + .02), 0);
+    else inst('seat' + col, g, mat(col, { roughness: .28 }), V3(x0 + i * .48 + .02, 0, IW - .02), PI);
+  }
+  // plinth under bench
+  const len = n * .48;
+  span(x0 + .02, x0 + len, 0, .4, side < 0 ? -IW + .02 : IW - .38, side < 0 ? -IW + .38 : IW - .02, mat(0x4A4A55, { roughness: .5 }));
+  span(x0 + .02, x0 + len, .02, .035, side < 0 ? -IW + .385 : IW - .385, side < 0 ? -IW + .39 : IW - .38, glowMat(car.acc, 1.3)); // under-seat glow
+  blob(x0 + len / 2, side * (IW - .45), len + .3, .5, .004);
+  // end screen/pole
+  [x0 - .04, x0 + len + .04].forEach(px => { const p = cyl(.02, CH, STEEL(), px, CH / 2, side * (IW - .52), 12); });
+}
+
+// the grey connector between two cars: marks the start of a new sense
+const TREAD = (() => { const c = cvs(128, 128), g = c.getContext('2d'); g.fillStyle = '#7E828A'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#9A9EA6'; for (let y = 0; y < 128; y += 32) for (let x = 0; x < 128; x += 32) { g.save(); g.translate(x + (y / 32 % 2) * 16 + 8, y + 8); g.rotate(.6); g.fillRect(-7, -2, 14, 4); g.restore(); } return c; })();
+const SENSE_POSE = { sight: 'surprise', touch: 'pole', sound: 'dance' };
+const SENSE_SUB = { sight: 'Making the ordinary bigger', touch: 'Hold a real touchpoint', sound: 'Remix the sounds of the MRT' };
+function senseSign(car, n, back) {
+  const W = 700, H = 1100, c = cvs(W, H), g = c.getContext('2d');
+  g.fillStyle = '#18171E'; rr(g, 0, 0, W, H, 40); g.fill();
+  g.fillStyle = car.accent; g.fillRect(0, 0, W, 34);
+  g.strokeStyle = car.accent; g.shadowColor = car.accent; g.shadowBlur = 22; g.lineWidth = 8; rr(g, 14, 14, W - 28, H - 28, 30); g.stroke(); g.shadowBlur = 0;
+  font(g, 40, 700); g.fillStyle = '#A9A6B3'; g.fillText(back ? 'YOU ARE IN' : 'NEXT CABIN', 60, 120);
+  font(g, 230, 800, 'Bricolage Grotesque'); g.fillStyle = car.accent; g.fillText(String(n), 52, 330);
+  font(g, 150, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.fillText(car.name, 52, 480);
+  font(g, 42, 500); g.fillStyle = '#DAD6E0'; wrap(g, SENSE_SUB[car.key], 60, 560, 580, 54);
+  drawSK(g, POSE[SENSE_POSE[car.key]], W / 2 + 60, H - 140, 340);
+  g.fillStyle = car.accent; rr(g, 60, H - 120, W - 120, 70, 35); g.fill();
+  font(g, 38, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.textAlign = 'center'; g.fillText(back ? `Cabin ${n} · ${car.name}` : 'Step through  →', W / 2, H - 72); g.textAlign = 'left';
+  return c;
+}
+function gangway(xa, xb, from, to) {
+  const grey = mat(0x8B8E96, { roughness: .45, metalness: .3 }), dgrey = mat(0x5E6168, { roughness: .6 }), bel = mat(0x4A4C53, { roughness: .8 });
+  // treadplate floor with a turntable disc
+  const tm = new THREE.MeshStandardMaterial({ map: ctex(TREAD, [2, 4]), roughness: .5, metalness: .4 });
+  span(xa - .02, xb + .02, -.06, .002, -.62, .62, tm);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .012, 40), mat(0x9CA0A8, { roughness: .35, metalness: .5 })); disc.position.set((xa + xb) / 2, .006, 0); scene.add(disc);
+  const dring = new THREE.Mesh(new THREE.TorusGeometry(.42, .012, 6, 40), dgrey); dring.rotation.x = PI / 2; dring.position.copy(disc.position).setY(.012); scene.add(dring);
+  // bellows: grey corrugated folds on the walls and ceiling
+  for (let k = 0, n = 9; k < n; k++) {
+    const x = xa + (k + .5) * (xb - xa) / n, inset = k % 2 ? .04 : 0, m = k % 2 ? bel : dgrey, w = (xb - xa) / n * .9;
+    [-1, 1].forEach(s => span(x - w / 2, x + w / 2, 0, 2.15 - inset, s * (.62 + inset) , s * (.62 + inset) + s * .05, m));
+    span(x - w / 2, x + w / 2, 2.12 - inset, 2.2 - inset, -.62, .62, m);
+  }
+  span(xa, xb, -.5, 2.42, -1.6, -.68, 0x3C3D43); span(xa, xb, -.5, 2.42, .68, 1.6, 0x3C3D43);
+  const gl = new THREE.PointLight(0xDDE6FF, 1.6, 2.4, 1.6); gl.position.set((xa + xb) / 2, 1.9, 0); scene.add(gl);
+  span(xa + .05, xb - .05, 2.06, 2.08, -.08, .08, glowMat(0xE6EEFF, 1.2));
+  // grey end walls of each car around the opening, framed, with threshold glow in that cabin's colour
+  [[xa, -1, from], [xb, 1, to]].forEach(([x, dir, car]) => {
+    const x0 = dir < 0 ? x - .06 : x, x1 = dir < 0 ? x : x + .06, fx = dir < 0 ? x0 - .005 : x1 + .005;
+    span(x0, x1, 0, CH, -IW, -.62, grey); span(x0, x1, 0, CH, .62, IW, grey); span(x0, x1, 2.15, CH, -.62, .62, grey);
+    // chunky frame around the doorway
+    const f0 = dir < 0 ? x0 - .05 : x1, f1 = dir < 0 ? x0 : x1 + .05;
+    span(f0, f1, 0, 2.2, -.7, -.62, dgrey); span(f0, f1, 0, 2.2, .62, .7, dgrey); span(f0, f1, 2.15, 2.22, -.7, .7, dgrey);
+    // glow line in the cabin's colour, on the floor and up the frame
+    span(dir < 0 ? x0 - .12 : x1 + .08, dir < 0 ? x0 - .08 : x1 + .12, .002, .008, -.62, .62, glowMat(car.acc, 2));
+    [-1, 1].forEach(s => span(dir < 0 ? f0 - .006 : f1, dir < 0 ? f0 : f1 + .006, .05, 2.16, s * .66 - .012, s * .66 + .012, glowMat(car.acc, 1.8)));
+  });
+  // the big sense signs: one announcing the next cabin, one telling you where you are once through
+  const n = CARS.indexOf(to) + 1;
+  panel(senseSign(to, n, false), .62, .975, xa - .065, 1.42, -1.04, FACE.nx, { basic: true });
+  panel(senseSign(to, n, true), .62, .975, xb + .065, 1.42, -1.04, FACE.px, { basic: true });
+  // slim header over the opening on both faces
+  const hc = cvs(800, 120), hg = hc.getContext('2d'); hg.fillStyle = '#18171E'; hg.fillRect(0, 0, 800, 120); hg.fillStyle = to.accent; hg.fillRect(0, 104, 800, 16);
+  font(hg, 62, 800, 'Bricolage Grotesque'); hg.fillStyle = '#F4F1EA'; hg.textAlign = 'center'; hg.fillText(`${n} · ${to.name.toUpperCase()}`, 400, 80);
+  panel(hc, 1.0, .12, xa - .115, 2.285, 0, FACE.nx, { basic: true });
+}
+
+function noseAt(x, dir) {
+  // dir -1 = front (towards -x), +1 = rear
+  const s = new THREE.Shape();
+  s.moveTo(0, -.75); s.lineTo(-.55, -.75); s.quadraticCurveTo(-.95, -.7, -.95, .2); s.lineTo(-.9, 1.6); s.quadraticCurveTo(-.75, 2.6, -.15, 2.92); s.lineTo(0, 2.92); s.lineTo(0, -.75);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 3.24, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 4, curveSegments: 16 });
+  g.translate(0, 0, -1.62);
+  const m = new THREE.Mesh(g, mat(0xFAFAF8, { roughness: .3 })); m.position.x = x; if (dir > 0) m.rotation.y = PI; scene.add(m);
+  // windscreen
+  const ws = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .95), mat(0x2B3038, { roughness: .1 }));
+  ws.position.set(dir < 0 ? x - 1.045 : x + 1.045, 1.5, 0); ws.rotation.y = dir < 0 ? -PI / 2 : PI / 2; scene.add(ws);
+  // livery band + headlights
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(3.0, .26), new THREE.MeshStandardMaterial({ map: LIVERY_BAND }));
+  band.position.set(dir < 0 ? x - 1.08 : x + 1.08, .62, 0); band.rotation.y = ws.rotation.y; scene.add(band);
+  [-1, 1].forEach(sz => { const h = cyl(.09, .04, mat(0xFFF6D8, { emissive: 0xFFE7A8, emissiveIntensity: 1 }), dir < 0 ? x - 1.08 : x + 1.08, .2, sz * 1.05, 20); h.rotation.z = PI / 2; });
+}
+
+function cabEnd(x, dir, car) {
+  // inner end wall with cab door
+  x -= dir * .16; // clear of the nose bevel
+  span(x - .03, x + .03, 0, CH, -IW, IW, FRP());
+  const d = span(x - .04, x + .04, 0, 1.95, -.4, .4, mat(0x5A5C68, { roughness: .4 }));
+  span(x - dir * .045 - .004, x - dir * .045 + .004, 1.96, 1.99, -.42, .42, glowMat(car.acc, 1.5));
+}
+
+/* ---------- art panels (click to drop in your own design) ---------- */
+const panels = [];
+function artPanel(label, w, h, x, y, z, ry) {
+  const c = cvs(1024, Math.round(1024 * h / w)), g = c.getContext('2d');
+  g.fillStyle = '#24232C'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#57556A'; g.lineWidth = 8; g.setLineDash([26, 18]); g.strokeRect(24, 24, c.width - 48, c.height - 48); g.setLineDash([]);
+  g.fillStyle = '#B9B6C4'; g.textAlign = 'center'; font(g, 56, 800, 'Bricolage Grotesque'); wrap(g, label, c.width / 2, c.height / 2 - 20, c.width - 140, 64);
+  font(g, 34, 500); g.fillStyle = '#FF6A2B'; g.fillText('+ click to add your art', c.width / 2, c.height / 2 + 70);
+  const m = panel(c, w, h, x, y, z, ry, { basic: true });
+  // frame
+  clickable(m, () => { panelTarget = m; $('upload').click(); });
+  panels.push(m); return m;
+}
+let panelTarget = null;
+$('upload').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f || !panelTarget) return;
+  const url = URL.createObjectURL(f);
+  new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; panelTarget.material.map = t; panelTarget.material.needsUpdate = true; caption('<b>Art placed.</b> Refresh the page to reset it.'); });
+  e.target.value = '';
+});
+
+/* ---------- tap reader posts at each exhibit ---------- */
+function reader(x, z, ry = 0, col = COL.or) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const post = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .8, 4, 12), mat(0x4A4955, { roughness: .4 })); post.position.y = .45; g.add(post);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(.24, .05, .3), mat(0x2A2A30, { roughness: .4 })); head.position.set(0, .95, 0); head.rotation.x = -.5; g.add(head);
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(.08, 24), glowMat(col, 2.2)); pad.position.set(0, .975, .015); pad.rotation.x = -PI / 2 - .5; g.add(pad);
+  blob(0, 0, .5, .5, .005, g);
+  return g;
+}
+
+/* ================================================================
+   CABIN 1 · SIGHT  (making the ordinary bigger)
+   ================================================================ */
+let giantStrap;
+function buildSight() {
+  const car = CARS[0];
+  cabEnd(0, -1, car);
+  // entrance sign over the boarding door, platform side
+  const ec = cvs(1000, 300), eg = ec.getContext('2d'); eg.fillStyle = '#18171E'; rr(eg, 0, 0, 1000, 300, 30); eg.fill();
+  eg.strokeStyle = car.accent; eg.shadowColor = car.accent; eg.shadowBlur = 18; eg.lineWidth = 8; rr(eg, 10, 10, 980, 280, 24); eg.stroke(); eg.shadowBlur = 0;
+  font(eg, 34, 700); eg.fillStyle = '#A9A6B3'; eg.fillText('BOARD HERE · CABIN 1', 50, 82);
+  font(eg, 120, 800, 'Bricolage Grotesque'); eg.fillStyle = '#F4F1EA'; eg.fillText('Sight', 46, 200);
+  font(eg, 36, 500); eg.fillStyle = '#DAD6E0'; eg.fillText(SENSE_SUB.sight, 50, 256);
+  drawSK(eg, POSE.surprise, 860, 285, 250);
+  panel(ec, 1.3, .39, 3, 2.17, 1.64, FACE.pz, { basic: true });
+  span(2.25, 3.75, 1.93, 1.95, 1.62, 1.66, glowMat(car.acc, 2));
+  // giant line map mural, 3D tubes on the far wall (covers windows x .5..5.7)
+  const mx0 = .5, mx1 = 5.7, my0 = .3, my1 = 2.05, zW = -IW + .05;
+  const bc = cvs(2080, 700), bg = bc.getContext('2d'); bg.fillStyle = '#1B1A22'; bg.fillRect(0, 0, 2080, 700);
+  bg.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < 2080; x += 52) for (let y = 0; y < 700; y += 52) { bg.beginPath(); bg.arc(x, y, 2.5, 0, 7); bg.fill(); }
+  const toC = (x, y) => [(x - mx0) / (mx1 - mx0) * 2080, (my1 - y) / (my1 - my0) * 700];
+  font(bg, 74, 800, 'Bricolage Grotesque'); bg.fillStyle = '#F4F1EA'; bg.fillText('Every line has a colour.', 60, 110);
+  font(bg, 34, 500); bg.fillStyle = '#A9A6B3'; bg.fillText('Trace your usual route. Can you do it without reading a single name?', 62, 165);
+  const routes = [
+    ['NS', COL.ns, [[1.0, 1.55], [1.0, 1.05], [1.5, .6], [3.1, .6]]],
+    ['EW', COL.ew, [[.75, 1.15], [5.45, 1.15]]],
+    ['NE', COL.ne, [[1.7, 1.55], [2.3, .95], [2.3, .45]]],
+    ['CC', COL.cc, [[2.9, 1.55], [3.7, 1.55], [4.15, 1.12], [3.7, .7], [2.9, .7], [2.6, 1.0]]],
+    ['DT', COL.dt, [[4.7, 1.6], [4.7, 1.4], [4.25, .9], [5.45, .9]]],
+    ['TE', COL.te, [[5.3, .45], [4.6, .45], [3.9, 1.15], [3.9, 1.6]]],
+  ];
+  const dotG = new THREE.CylinderGeometry(.05, .05, .045, 24); dotG.rotateX(PI / 2);
+  routes.forEach(([code, col, pts], i) => {
+    const z = zW + .06 + i * .006;
+    const path = new THREE.CurvePath();
+    const P = pts.map(p => V3(p[0], p[1], z));
+    for (let k = 0; k < P.length - 1; k++) {
+      const a = P[k], b = P[k + 1];
+      const a2 = k > 0 ? a.clone().lerp(b, Math.min(.12 / a.distanceTo(b), .5)) : a;
+      const b2 = k < P.length - 2 ? b.clone().lerp(a, Math.min(.12 / a.distanceTo(b), .5)) : b;
+      path.add(new THREE.LineCurve3(a2, b2));
+      if (k < P.length - 2) { const c2 = P[k + 2]; const n = b.clone().lerp(c2, Math.min(.12 / b.distanceTo(c2), .5)); path.add(new THREE.QuadraticBezierCurve3(b2, b, n)); }
+    }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 160, .03, 10), glowMat(col, 1.7)); scene.add(tube);
+    P.forEach((p, k) => { if (k % 1 === 0) { const d = new THREE.Mesh(dotG, mat(0xFFFFFF, { roughness: .4 })); d.position.copy(p).setZ(z + .01); scene.add(d); outline(d, .012); } });
+    const [cx, cy] = toC(pts[0][0], pts[0][1]); bg.fillStyle = '#' + new THREE.Color(col).getHexString(); rr(bg, cx - 40, cy - 110, 80, 52, 12); bg.fill(); font(bg, 34, 800, 'Bricolage Grotesque'); bg.fillStyle = '#fff'; bg.textAlign = 'center'; bg.fillText(code, cx, cy - 72); bg.textAlign = 'left';
+  });
+  span(mx0 - .05, mx1 + .05, my0 - .05, my1 + .05, zW - .02, zW + .02, 0x17171C);
+  panel(bc, mx1 - mx0, my1 - my0, (mx0 + mx1) / 2, (my0 + my1) / 2, zW + .03, FACE.pz, { basic: true });
+  reader(2.9, -.75, PI / 2.2);
+  hotspot('Giant line map', 'Every line has a colour', V3(3.1, 1.9, -1.1), {
+    key: 'map', tag: 'Cabin 1 · Sight', color: car.accent,
+    title: 'Lines you can read without reading',
+    do: 'Trace your usual route across the giant map with your finger.',
+    why: 'Each line has its own colour and code: NS red, EW green, NE purple, CC yellow, DT blue, TE brown. You can find your way at a glance, before you even read a station name.',
+    who: 'Wayfinding and map designers',
+    note: 'Story behind the colour choices to verify with transport partners.',
+  });
+
+  // giant strap handle (photo moment)
+  giantStrap = new THREE.Group(); giantStrap.position.set(6.4, CH, -.45); giantStrap.rotation.y = PI / 2; scene.add(giantStrap);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(.3, .52, .06), mat(0xE8E8EA, { roughness: .7 })); band.position.y = -.26; giantStrap.add(band);
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(.36, .14, .12), mat(COL.yel, { roughness: .35 })); clamp.position.y = -.5; giantStrap.add(clamp);
+  const ring = new THREE.Mesh(new THREE.TubeGeometry(triCurve(1.0, .92, .2), 80, .075, 16, true), mat(COL.yel, { roughness: .3 })); ring.position.y = -.55; giantStrap.add(ring); outline(ring, .02);
+  blob(6.4, -.45, 1.0, 1.4);
+  const gl = new THREE.PointLight(0xFFE0A8, 2.2, 4.5, 1.6); gl.position.set(6.4, 1.5, .7); scene.add(gl);
+  clickable(giantStrap, () => strapHS && activate(strapHS));
+  const strapHS = hotspot('Grab the giant strap', 'Photo with a fact', V3(6.4, 1.25, -.45), {
+    key: 'strap', tag: 'Cabin 1 · Sight · Photo spot', color: car.accent,
+    title: 'Grab the giant strap',
+    do: 'Hold the strap. A camera counts down 3, 2, 1 and takes your photo with a fact frame. Scan the QR to keep it.',
+    why: 'Hand straps hang in rows along the aisle so that standing riders always have something to steady themselves with when the train moves.',
+    who: 'Train interior designers',
+    note: 'Fact to verify. Gentle grab only, not a swing ride: safety to be checked.',
+    act: h => { tapFx('sight'); openCard(h.data, true); },
+  });
+  // photo booth camera on a stand facing the strap
+  const camG = new THREE.Group(); camG.position.set(4.7, 0, .95); camG.rotation.y = 2.1; scene.add(camG);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .3, 12), mat(0x2A2A30)); leg.position.y = CH - .15; camG.add(leg);
+  const bodyC = new THREE.Mesh(new THREE.BoxGeometry(.24, .16, .16), mat(COL.or, { roughness: .4 })); bodyC.position.y = 2.0; bodyC.rotation.x = .25; camG.add(bodyC);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .08, 24), mat(0x17171C, { roughness: .2 })); lens.rotation.x = PI / 2 + .25; lens.position.set(0, 1.98, .1); camG.add(lens);
+
+  // giant seat on the far wall
+  const gsm = mat(0xD8344A, { roughness: .3 });
+  const gs = new THREE.Mesh(seatGeo(), gsm); gs.scale.set(2.3, 2.3, 2.3); gs.position.set(8.0 + 1.0, 0, -IW + .02); scene.add(gs);
+  const gs2 = new THREE.Mesh(seatGeo(), gsm); gs2.scale.copy(gs.scale); gs2.position.set(10.05, 0, -IW + .02); scene.add(gs2);
+  span(8.0, 10.05, 0, .92, -IW + .05, -IW + .85, mat(0x3A3944));
+  span(8.0, 10.05, .02, .05, -IW + .85, -IW + .86, glowMat(0xFF5A6E, 1.8));
+  const sl = new THREE.PointLight(0xFFB0A0, 4, 4, 1.6); sl.position.set(9.0, 2.1, -.5); scene.add(sl);
+  blob(9.0, -.9, 2.6, 1.3);
+  oddinary('sit', 9.2, 1.08, -.85, 0, 1);
+  reader(7.7, -.2, PI / 2);
+  hotspot('Sit on a giant seat', 'Feel Oddinary-sized', V3(9.0, 2.0, -1.0), {
+    key: 'seat', tag: 'Cabin 1 · Sight', color: car.accent,
+    title: 'Sit on a giant seat',
+    do: 'Climb up, sit down and look tiny. Your friends take the photo from the aisle.',
+    why: 'Every seat on a train was shaped on purpose: its width, its slight scoop, its colour, and how many fit in a car. Seat colours even change from car to car on many trains.',
+    who: 'Rolling stock designers',
+    note: 'Staff story to come. Seat details to verify.',
+  });
+
+  // giant floor arrows (top-down photo)
+  const ac = cvs(1400, 700), ag = ac.getContext('2d');
+  const arrow = (x, y, s, rot, col) => { ag.save(); ag.translate(x, y); ag.rotate(rot); ag.scale(s, s); ag.fillStyle = col; ag.beginPath(); ag.moveTo(-60, -40); ag.lineTo(20, -40); ag.lineTo(20, -90); ag.lineTo(110, 0); ag.lineTo(20, 90); ag.lineTo(20, 40); ag.lineTo(-60, 40); ag.closePath(); ag.fill(); ag.restore(); };
+  arrow(330, 350, 2.2, 0, '#009645'); arrow(1070, 350, 2.2, PI, '#009645');
+  ag.fillStyle = '#F6C324'; rr(ag, 560, 120, 280, 460, 40); ag.fill();
+  ag.fillStyle = '#17171C'; ag.textAlign = 'center'; font(ag, 64, 800, 'Bricolage Grotesque'); ag.fillText('LOOK', 700, 290); ag.fillText('UP!', 700, 370); font(ag, 30, 700); ag.fillText('photo spot', 700, 440);
+  const fa = panel(ac, 3.4, 1.7, 9.2, .007, .45, 0, { transparent: true, rx: -PI / 2, basic: true });
+  fa.rotation.set(-PI / 2, 0, 0);
+  hotspot('Giant floor arrows', 'Top-down photo', V3(9.2, .5, .7), {
+    key: 'arrows', tag: 'Cabin 1 · Sight · Photo spot', color: car.accent,
+    title: 'Arrows you can’t ignore',
+    do: 'Stand in the yellow box and look up at the ceiling camera for a top-down shot.',
+    why: 'Floor markings show where to wait, so riders can get off before others board.',
+    who: 'Station planners',
+    note: 'Effect on boarding to verify. Overhead camera is proposed.',
+  });
+  // ceiling camera for the top-down shot
+  const cc = new THREE.Mesh(new THREE.SphereGeometry(.12, 20, 12, 0, PI * 2, 0, PI / 2), mat(0x2A2A30, { roughness: .2 })); cc.rotation.x = PI; cc.position.set(9.2, CH, .45); scene.add(cc);
+
+  // regular seats on the platform side between doors
+  bench(3.9, 9, 1, car);
+  bench(9.8, 3, 1, car, false);
+  bench(.25, 4, 1, car, false);
+  const holder = oddinary('hold', 6.2, 0, -1.18, 0); holder.arms[1].rotation.x = .6; // grabbing the giant handle's corner
+  oddinary('sitphone', 7.2, .46, 1.1, PI, 1);
+  // ad frames (upload) above windows, far wall
+  artPanel('Sight: photo frame design', 1.5, .95, 11.1, 1.4, -IW + .07, FACE.pz);
+  hotspot('Route display', 'Above every door', V3(9, 2.05, 1.2), {
+    key: 'staris', tag: 'Cabin 1 · Sight', color: car.accent,
+    title: 'The map above the door',
+    do: 'Look up at any door: the panel lights up where you are on the line.',
+    why: 'Route displays above train doors show where the train is, where it is heading, and which side the doors will open, so you are never guessing.',
+    who: 'Communications engineers',
+    note: 'Based on SMRT public info on its route displays. Credits to verify.',
+  });
+}
+
+/* ================================================================
+   CABIN 2 · TOUCH  (TouchDesigner touchpoint wall)
+   ================================================================ */
+const TOUCH = {};
+let screenCv, screenG, screenTex, touchActive = null, touchT = 0;
+const prints = [];
+function buildTouch() {
+  const car = CARS[1];
+  const wz = -IW;
+  // touchpoint wall dressing: sensor rings + HOLD ME labels
+  const holdLabel = (x, y, z, t) => { const c = cvs(360, 120), g = c.getContext('2d'); g.fillStyle = '#17171C'; rr(g, 0, 0, 360, 120, 24); g.fill(); g.fillStyle = '#009645'; g.beginPath(); g.arc(60, 60, 26, 0, 7); g.fill(); font(g, 40, 800, 'Bricolage Grotesque'); g.fillStyle = '#fff'; g.fillText(t, 104, 74); return panel(c, .48, .16, x, y, z, FACE.pz, { basic: true }); };
+  const glow = (x, y, z, r = .18, ry = 0) => { const m = new THREE.Mesh(new THREE.RingGeometry(r, r + .03, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3FD68E).multiplyScalar(2), transparent: true, opacity: .85, toneMapped: false, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
+
+  const tp = (key, x, y, z, label, sub, data, mesh) => {
+    const h = hotspot(label, sub, V3(x, y, z), { key, zone: 'touch', tag: 'Cabin 2 · Touch', color: car.accent, ...data, act: hh => holdTouch(hh) });
+    if (mesh) clickable(mesh, () => activate(h));
+    TOUCH[key] = h; return h;
+  };
+
+  // 1 pole
+  const pole = cyl(.024, CH, STEEL(), 13.9, CH / 2, -1.0, 16);
+  const pg = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .5, 20, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3FD68E).multiplyScalar(1.6), transparent: true, opacity: .3, toneMapped: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); pg.position.set(13.9, 1.2, -1.0); scene.add(pg);
+  holdLabel(13.9, .7, -IW + .06, 'HOLD ME');
+  tp('pole', 13.9, 1.65, -1.0, 'The pole', 'Hold it', {
+    title: 'The pole', do: 'Wrap your hand around the pole and hold on.',
+    why: 'Poles stand near doors and seat ends so there is always something within reach, even when the straps are taken. The smooth steel is easy to wipe down.',
+    who: 'Train designers, and the cleaning crews who wipe them',
+    note: 'Placement and cleaning details to verify. Staff story to come.', pose: POSE.pole,
+  }, pole);
+  // 2 hanging strap near the wall
+  const st = new THREE.Group(); st.position.set(15.0, CH, -1.0); scene.add(st);
+  const sb = new THREE.Mesh(new THREE.BoxGeometry(.05, .4, .014), mat(0xE8E8EA)); sb.position.y = -.2; st.add(sb);
+  const sh = new THREE.Mesh(new THREE.TubeGeometry(triCurve(.2, .19, .22), 48, .018, 8, true), mat(COL.yel, { roughness: .35 })); sh.position.y = -.4; sh.rotation.y = PI / 2; st.add(sh); outline(sh, .006);
+  glow(15.0, 1.8, -1.0, .14, PI / 2);
+  tp('strap', 15.0, 1.55, -1.0, 'The strap', 'Hold it', {
+    title: 'The hanging strap', do: 'Reach up and hold the strap.',
+    why: 'Straps hang from rails above the aisle, so standing riders who are nowhere near a pole still have something to hold.',
+    who: 'Train interior designers', note: 'Height and spacing details to verify.', pose: POSE.stretch,
+  }, st);
+  // 3 door rubber edge (the closed door at 15.6, far side)
+  const de = doorEdges.find(d => d.car === 'touch' && d.side < 0 && d.x === 15.6);
+  if (de) { de.mesh.material = mat(0x1E1E22, { emissive: 0x3FD68E, emissiveIntensity: .25 }); }
+  glow(15.6, 1.1, -IW + .1, .2);
+  tp('door', 15.6, 1.2, -1.2, 'The door’s rubber edge', 'Squeeze it', {
+    title: 'The door’s rubber edge', do: 'Squeeze the soft rubber where the two doors meet.',
+    why: 'The rubber seals the doors and softens the moment they close. The train will not leave if its doors are not fully shut.',
+    who: 'Maintenance engineers', note: 'Door safety statement from SMRT public guidance; material details to verify.', pose: POSE.surprise,
+  }, de && de.mesh);
+  // 4 seat section
+  bench(16.6, 4, -1, car, false);
+  holdLabel(17.55, .2, -IW + .4, 'SIT HERE');
+  glow(17.55, .55, -1.0, .22);
+  const seatHit = span(16.6, 18.5, .3, .9, -IW, -.95, new THREE.MeshBasicMaterial({ visible: false }));
+  tp('seat', 17.55, 1.05, -1.0, 'The seat', 'Sit on it', {
+    title: 'The seat', do: 'Sit down. The screen notices.',
+    why: 'Seats are hard-wearing and wipeable, and the priority seats are placed near the doors, where they are easiest to reach.',
+    who: 'Rolling stock designers and cleaners', note: 'Priority seat placement from SMRT public info. Material details to verify.', pose: POSE.seat,
+  }, seatHit);
+  // 5 tactile tile on a low stand
+  const tc = cvs(256, 256), tg = tc.getContext('2d'); tg.fillStyle = '#F2C230'; tg.fillRect(0, 0, 256, 256);
+  const tile = span(19.3, 19.9, .55, .6, -1.2, -.6, new THREE.MeshStandardMaterial({ map: ctex(tc), roughness: .6 }));
+  span(19.35, 19.85, 0, .55, -1.15, -.65, 0x2A2A30);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.025, 10, 6, 0, PI * 2, 0, PI / 2), mat(0xE7B41C, { roughness: .5 })); b.position.set(19.35 + i * .1, .6, -1.15 + j * .1); scene.add(b); }
+  blob(19.6, -.9, .9, .9);
+  tp('tile', 19.6, 1.0, -.9, 'The bumpy yellow tile', 'Feel it', {
+    title: 'The bumpy yellow tile', do: 'Run your palm, or your shoe, over the bumps.',
+    why: 'Raised tiles on station floors guide visually impaired riders and warn them where the platform edge is.',
+    who: 'Accessibility designers and station builders', note: 'Sourced; specifics to confirm before presenting.', pose: POSE.bow,
+  }, tile);
+  // 6 the air: kept around 25°C (sourced: MOT parliamentary reply)
+  const vent = span(20.6, 21.4, CH - .02, CH, -.35, .35, 0xDADCE0);
+  for (let k = 0; k < 6; k++) span(20.65, 21.35, CH - .03, CH - .02, -.3 + k * .12, -.28 + k * .12, 0x9EA2A8);
+  tp('air', 21.0, 2.05, 0, 'Feel the air', 'Look up', {
+    title: 'Feel the air', do: 'Stand under the vent and feel the cool air on your hands.',
+    why: 'Trains and underground platforms are kept at around 25°C, cool enough to be comfortable after the walk in from the heat.',
+    who: 'Air-con engineers and technicians', note: 'Source: MOT parliamentary reply. Staff story to come.', pose: POSE.stretch,
+  }, vent);
+
+  // ---- the big touch screen on the platform-side wall ----
+  screenCv = cvs(1680, 560); screenG = screenCv.getContext('2d'); screenTex = ctex(screenCv);
+  span(16.25, 20.95, .5, 2.02, IW - .08, IW - .02, 0x17171C);
+  const scr = panel(screenTex, 4.5, 1.42, 18.6, 1.26, IW - .085, FACE.nz, { basic: true });
+  hotspot('The touch screen', 'What happens when nobody touches', V3(18.6, 2.15, 1.1), {
+    key: 'screen', zone: 'touch', tag: 'Cabin 2 · Touch', color: car.accent,
+    title: 'Every hand leaves a mark',
+    do: 'Hold any touchpoint on the wall opposite and this screen explains it, with an Oddinary reacting. Leave it alone and watch.',
+    why: 'When nobody is touching, glowing handprints build up like a pole by evening, until an Oddinary cleaner wipes it all away. Someone does this every night.',
+    who: 'Night cleaning crews',
+    note: 'Cleaning schedule to verify. Real build: Bare Conductive Touch Board with copper tape behind each material, into TouchDesigner, onto one big screen.',
+  });
+  reader(13.5, .4, -PI / 2.4);
+  bench(22.4, 4, 1, car); bench(12.9, 4, 1, car, false);
+  bench(22.4, 4, -1, car);
+  oddinary('clean', 14.25, 0, -.82, -1.98, 1);       // wiping the pole, as someone does every night
+  oddinary('sitphone', 18.28, .46, -1.05, 0, 1);
+  oddinary('sleep', 23.2, .45, -1.05, 0, 1);
+  const tl = new THREE.PointLight(0x7CFFC0, 1.8, 3.2, 1.7); tl.position.set(17.2, 1.6, -.6); scene.add(tl);
+  artPanel('Touch: screen visuals', 1.5, .95, 23.2, 1.4, IW - .07, FACE.nz);
+}
+
+function holdTouch(h) {
+  tapFx('touch');
+  touchActive = h; touchT = 0;
+  openCard(h.data);
+}
+function drawHand(g, x, y, s, rot, col) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 18;
+  g.beginPath(); g.ellipse(0, 0, 34, 40, 0, 0, 7); g.fill();
+  [[-28, -44, -.5], [-12, -62, -.15], [6, -66, 0], [24, -58, .2], [42, -14, .9]].forEach(([fx, fy, r]) => { g.beginPath(); g.ellipse(fx, fy, 9, 22, r, 0, 7); g.fill(); });
+  g.restore();
+}
+function drawScreen(t) {
+  const g = screenG, W = 1680, H = 560;
+  if (touchActive) {
+    const d = touchActive.data, k = Math.min(touchT / .4, 1);
+    g.fillStyle = '#15151C'; g.fillRect(0, 0, W, H);
+    const rg = g.createRadialGradient(1380, 300, 40, 1380, 300, 520); rg.addColorStop(0, 'rgba(63,214,142,.28)'); rg.addColorStop(1, 'rgba(63,214,142,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3FD68E'; g.fillRect(0, 0, 14, H);
+    g.globalAlpha = k;
+    font(g, 30, 700); g.fillStyle = '#3FD68E'; g.fillText('YOU’RE HOLDING', 80, 90);
+    font(g, 96, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.fillText(d.title, 78, 190);
+    font(g, 38, 500); g.fillStyle = '#DAD6E0'; const y = wrap(g, d.why, 80, 260, 1000, 50);
+    font(g, 30, 700); g.fillStyle = '#8F8C99'; g.fillText('WHO MAKES IT HAPPEN', 80, Math.min(y + 40, 470)); font(g, 36, 500); g.fillStyle = '#F4F1EA'; g.fillText(d.who, 80, Math.min(y + 88, 518));
+    g.globalAlpha = 1;
+    // oddinary reacting
+    const bob = Math.sin(t * 6) * 10;
+    g.fillStyle = '#23232C'; g.beginPath(); g.arc(1380, 300, 210, 0, 7); g.fill();
+    drawSK(g, d.pose ?? POSE.surprise, 1380, 470 + bob * .5, 360 + bob);
+    // progress
+    g.fillStyle = '#2C2C36'; g.fillRect(80, 528, 1520, 8); g.fillStyle = '#3FD68E'; g.fillRect(80, 528, 1520 * Math.min(touchT / 12, 1), 8);
+    return;
+  }
+  // idle: glowing handprints build up, then the cleaner wipes
+  const cyc = 15, c = t % cyc;
+  const bg = g.createLinearGradient(0, 0, W, 0); bg.addColorStop(0, '#1A1E28'); bg.addColorStop(.5, '#262B36'); bg.addColorStop(1, '#181C25');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // brushed steel lines
+  g.globalAlpha = .05; g.fillStyle = '#fff'; for (let x = 0; x < W; x += 14) g.fillRect(x, 0, 3, H); g.globalAlpha = 1;
+  if (c < .05) prints.length = 0;
+  while (prints.length < Math.min(Math.floor(c / .22), 46) && c < 10) prints.push({ x: 60 + Math.random() * (W - 120), y: 60 + Math.random() * (H - 120), s: .7 + Math.random() * .6, r: (Math.random() - .5) * 1.2, col: ['#FF6A2B', '#2E4BFF', '#9900AA', '#009645', '#FA9E0D'][prints.length % 5] });
+  const wipeX = c > 10 ? (c - 10) / 3.2 * (W + 400) - 200 : -999;
+  prints.forEach(p => { if (p.x > wipeX) { g.globalAlpha = .7; drawHand(g, p.x, p.y, p.s, p.r, p.col); } }); g.globalAlpha = 1;
+  if (c > 10) {
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(wipeX - 90, 0, 120, H);
+    drawSK(g, POSE.stretch, wipeX, H - 30 + Math.sin(t * 12) * 6, 330);
+  }
+  if (c > 11.5) { g.globalAlpha = Math.min((c - 11.5) * 2, 1); g.fillStyle = '#F4F1EA'; rr(g, 520, 220, 640, 120, 60); g.fill(); font(g, 46, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.textAlign = 'center'; g.fillText('Someone does this every night.', 840, 296); g.textAlign = 'left'; g.globalAlpha = 1; }
+  if (c < 10) { font(g, 30, 700); g.fillStyle = 'rgba(244,241,234,.55)'; g.fillText('Hold anything on the wall opposite ↗', 40, H - 30); }
+}
+
+/* ================================================================
+   CABIN 3 · SOUND (mini cabin at the end of the train)
+   ================================================================ */
+const pads = [];
+let trackCv, trackG, trackTex, playing = -1;
+const SOUNDS = {
+  chime: { name: 'Door chime', col: '#FF6A2B', hex: COL.or, cap: 'ding… dong', why: 'The chime changes with the direction of travel, so visually impaired riders know which way the train is going.', who: 'Composers and accessibility designers', note: 'Which lines and credits: to confirm.' },
+  close: { name: 'Closing beeps', col: '#E1251B', hex: COL.ns, cap: 'beep beep beep beep', why: 'Warns that the doors are about to close. Red lights above each door flash at the same time, for riders who can’t hear it.', who: 'Safety engineers', note: 'Red door lights per SMRT/LTA public info. Credits to verify.' },
+  card: { name: 'Card beep', col: '#2E4BFF', hex: COL.bl, cap: 'bip!', why: 'Confirms your tap at the gantry without you needing to look down at the screen.', who: 'Fare system designers', note: 'To verify. Staff story to come.' },
+  hum: { name: 'Train hum', col: '#9900AA', hex: COL.ne, cap: 'mmmmmmmm (low rumble)', why: 'The sound of the motors and wheels. A good hum is a quiet one, and engineers work on keeping it low.', who: 'Rolling stock engineers', note: 'To verify. Staff story to come.' },
+};
+function buildSound() {
+  const car = CARS[2];
+  cabEnd(31.2, 1, car);
+  // the remix deck console
+  const deck = new THREE.Group(); deck.position.set(29.8, 0, 0); scene.add(deck);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.8, .9, 1.9), mat(0x2E2D38, { roughness: .4 })); base.position.y = .45; deck.add(base);
+  const kick = new THREE.Mesh(new THREE.BoxGeometry(.82, .03, 1.92), glowMat(COL.or, 2)); kick.position.y = .05; deck.add(kick);
+  const dl = new THREE.PointLight(0xFFB08A, 1.6, 2.6, 1.6); dl.position.set(29.2, 1.5, 0); scene.add(dl);
+  const top = new THREE.Group(); top.position.set(0, .95, 0); top.rotation.z = .28; deck.add(top);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(.9, .08, 2.0), mat(0x2A2A30, { roughness: .4 })); top.add(slab);
+  blob(29.8, 0, 1.4, 2.4);
+  Object.entries(SOUNDS).forEach(([k, s], i) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(.34, .06, .38), mat(s.hex, { roughness: .3, emissive: s.hex, emissiveIntensity: .6 }));
+    p.position.set(-.12, .06, -.69 + i * .46); top.add(p);
+    const lc = cvs(256, 280), lg = lc.getContext('2d'); lg.fillStyle = s.col; lg.fillRect(0, 0, 256, 280); lg.fillStyle = '#fff'; font(lg, 40, 800, 'Bricolage Grotesque'); lg.textAlign = 'center'; wrap(lg, s.name, 128, 130, 220, 46);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(.32, .36), new THREE.MeshBasicMaterial({ map: ctex(lc), toneMapped: false })); lab.rotation.x = -PI / 2; lab.rotation.z = PI / 2; lab.position.set(0, .031, 0); p.add(lab);
+    p.userData.pad = k; p.userData.y = .06; pads.push(p); clickable(p, () => cardTap(p.getWorldPosition(V3()), () => hitPad(k, p)));
+  });
+  [['play', '▶ Play', 0x009645, -.36], ['clear', 'Clear', 0x8A8790, .36]].forEach(([k, t, col, z]) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .05, 24), mat(col, { roughness: .35, emissive: col, emissiveIntensity: .5 })); b.position.set(.26, .06, z); top.add(b);
+    clickable(b, () => cardTap(b.getWorldPosition(V3()), () => k === 'play' ? playTrack() : (state.track = [], drawTrack(), caption('<b>Track cleared.</b> Tap the pads to build a new one.'))));
+  });
+  hotspot('Remix the MRT', 'Tap the pads', V3(29.6, 1.45, 0), {
+    key: 'deck', tag: 'Cabin 3 · Sound', color: car.accent,
+    title: 'Remix the MRT',
+    do: 'Tap the coloured pads to drop MRT sounds into your track, then hit play. Every sound comes with a caption and the reason it exists.',
+    why: 'These sounds are designed, not accidental. Each one tells you something, even when you are not looking.',
+    who: 'Composers, sound designers and safety engineers',
+    note: 'Sounds in this walkthrough are generic stand-ins, not real MRT audio.',
+    act: h => { tapFx('sound'); openCard(h.data); },
+  });
+  // track screen on the end wall
+  trackCv = cvs(1200, 560); trackG = trackCv.getContext('2d'); trackTex = ctex(trackCv);
+  span(30.93, 30.99, 1.18, 2.3, -1.2, 1.2, 0x17171C);
+  panel(trackTex, 2.3, 1.07, 30.92, 1.74, 0, FACE.nx, { basic: true });
+  drawTrack();
+  // wall cards with big buttons (far wall)
+  const wallCard = (x, title, sub, col, key) => {
+    const c = cvs(420, 600), g = c.getContext('2d'); g.fillStyle = '#1C1B23'; rr(g, 0, 0, 420, 600, 40); g.fill(); g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16; g.lineWidth = 10; rr(g, 9, 9, 402, 582, 32); g.stroke();
+    g.strokeStyle = col; g.lineWidth = 8; g.beginPath(); for (let i = 0; i < 12; i++) { const xx = 60 + i * 25; g.moveTo(xx, 110 - Math.abs(Math.sin(i * 1.7)) * 50); g.lineTo(xx, 110 + Math.abs(Math.sin(i * 1.7)) * 50); } g.stroke(); g.shadowBlur = 0;
+    font(g, 62, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.textAlign = 'center'; const yy = wrap(g, title, 210, 260, 360, 66); font(g, 34, 500); g.fillStyle = '#A9A6B3'; wrap(g, sub, 210, yy + 10, 340, 42);
+    panel(c, .56, .8, x, 1.45, -IW + .07, FACE.pz, { basic: true });
+    const btn = cyl(.1, .06, mat(new THREE.Color(col).getHex(), { emissive: new THREE.Color(col).getHex(), emissiveIntensity: .7 }), x, .95, -IW + .06, 28); btn.rotation.x = PI / 2;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.105, .012, 8, 32), glowMat(new THREE.Color(col).getHex(), 2)); ring.position.set(x, .95, -IW + .09); scene.add(ring);
+    clickable(btn, () => activate(hs[key]));
+  };
+  const hs = {};
+  hs.chimeWhy = hotspot('Why the chime changes', 'Press the button', V3(25.95, 1.95, -1.25), {
+    key: 'chimeWhy', zone: 'sound', tag: 'Cabin 3 · Sound', color: car.accent,
+    title: 'Why the chime changes', do: 'Press the orange button and listen to both versions.',
+    why: 'The door chime is different for each direction, so visually impaired riders can tell which way the train is going without seeing a sign.',
+    who: 'The composers behind the chimes', note: 'Sourced. Which lines and credits: to confirm before presenting.',
+    act: h => { tapFx('sound'); playSound('chime'); setTimeout(() => playSound('chime', true), 1500); openCard(h.data); },
+  });
+  hs.closeWhy = hotspot('Doors closing', 'Why it beeps', V3(26.75, 1.95, -1.25), {
+    key: 'closeWhy', zone: 'sound', tag: 'Cabin 3 · Sound', color: car.accent,
+    title: 'Why the doors beep', do: 'Press the red button. Watch the light above the door.',
+    why: 'The beeps warn that the doors are closing, while red lights above the doors flash at the same time for riders who can’t hear them.',
+    who: 'Safety engineers', note: 'Red door lights per SMRT public info. Credits to verify.',
+    act: h => { tapFx('sound'); playSound('close'); flashDoorLights(); openCard(h.data); },
+  });
+  hs.capWhy = hotspot('Captions for every sound', 'Sound you can see', V3(27.55, 1.95, -1.25), {
+    key: 'capWhy', zone: 'sound', tag: 'Cabin 3 · Sound', color: car.accent,
+    title: 'Sound you can read', do: 'Press the blue button. Every sound in this cabin also appears as a caption.',
+    why: 'Trains have text displays that show announcements for riders who are hard of hearing. This cabin does the same for every sound.',
+    who: 'Accessibility designers', note: 'Based on SMRT public info on in-train text displays.',
+    act: h => { tapFx('sound'); caption('<b>[Caption]</b> Every sound here comes with words too.'); openCard(h.data); },
+  });
+  wallCard(25.95, 'Door chime', 'Why it changes by direction', '#FF6A2B', 'chimeWhy');
+  wallCard(26.75, 'Doors closing', 'Why it beeps 4 times', '#E1251B', 'closeWhy');
+  wallCard(27.55, 'Captions', 'Sound you can see', '#2E4BFF', 'capWhy');
+  // speakers
+  [-1, 1].forEach(s => { const sp = cyl(.16, .06, mat(0x2A2A30), 30.8, 2.0, s * (IW - .04), 24); sp.rotation.x = PI / 2; });
+  bench(25.5, 4, 1, car);
+  oddinary('sleep', 25.74, .45, 1.05, PI, 1);
+  oddinary('dance', 30.5, 0, .95, -PI / 2 - .5, 1);   // vibing to whatever you remix
+  artPanel('Sound: remix screen art', 1.1, .7, 29.5, 1.45, -IW + .07, FACE.pz);
+}
+function drawTrack() {
+  const g = trackG, W = 1200, H = 560;
+  g.fillStyle = '#17171C'; g.fillRect(0, 0, W, H);
+  font(g, 34, 700); g.fillStyle = '#FF6A2B'; g.fillText('YOUR TRACK', 50, 70);
+  font(g, 64, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.fillText('Remix the MRT', 50, 140);
+  for (let i = 0; i < 8; i++) {
+    const x = 50 + i * 138, y = 200, k = state.track[i], s = k && SOUNDS[k];
+    g.fillStyle = s ? s.col : '#2A2A31'; rr(g, x, y, 120, 180, 18); g.fill();
+    if (i === playing) { g.strokeStyle = '#fff'; g.lineWidth = 8; rr(g, x - 4, y - 4, 128, 188, 20); g.stroke(); }
+    if (s) { g.fillStyle = '#fff'; font(g, 24, 700); g.textAlign = 'center'; wrap(g, s.name, x + 60, y + 80, 110, 28); g.textAlign = 'left'; }
+    else { g.fillStyle = '#4A4A52'; font(g, 40, 700); g.textAlign = 'center'; g.fillText(i + 1, x + 60, y + 105); g.textAlign = 'left'; }
+  }
+  font(g, 30, 500); g.fillStyle = '#A9A7B0';
+  g.fillText(state.track.length ? `${state.track.length}/8 sounds · press ▶ on the deck to play` : 'Tap a pad on the deck to add a sound', 50, 450);
+  g.fillStyle = '#FF6A2B'; g.fillRect(50, 490, 1100, 6);
+  if (trackTex) trackTex.needsUpdate = true;
+}
+function hitPad(k, p) {
+  tapFx('sound', true);
+  if (p) { p.position.y = .03; setTimeout(() => (p.position.y = .06), 140); }
+  playSound(k);
+  if (state.track.length < 8) state.track.push(k); else { state.track.shift(); state.track.push(k); }
+  state.sounds++; drawTrack();
+  const s = SOUNDS[k];
+  openCard({ key: 'pad-' + k, zone: 'sound', tag: 'Cabin 3 · Sound · Sample added', color: s.col, title: s.name, do: `Added to your track (${state.track.length}/8). Keep tapping, then press ▶ Play on the deck.`, why: s.why, who: s.who, note: s.note + ' Generic stand-in sound.' });
+}
+function playTrack() {
+  if (!state.track.length) { caption('Your track is empty. <b>Tap a pad</b> first.'); return; }
+  state.track.forEach((k, i) => setTimeout(() => { playing = i; drawTrack(); playSound(k); if (i === state.track.length - 1) setTimeout(() => { playing = -1; drawTrack(); }, 700); }, i * 650));
+}
+let doorFlash = 0;
+function flashDoorLights() { doorFlash = 2.6; }
+
+/* ================================================================
+   EXIT BOOTH (station-style, our world again)
+   ================================================================ */
+let noteCv, noteG, noteTex;
+function buildExit() {
+  const gm = new THREE.MeshStandardMaterial({ map: ctex(graniteTex, [4, 4]), roughness: .35 });
+  span(26.8, 34.8, -.3, 0, 1.75, 9.2, gm);
+  span(26.8, 34.8, -.3, 0, 1.75, 1.95, 0x6A665E);
+  span(26.8, 34.8, 3.2, 3.3, 1.75, 9.2, COL.ceil);
+  for (let x = 27.6; x < 34.6; x += 1.6) span(x, x + 1.1, 3.16, 3.2, 3, 3.08, glowMat(0xFFE6C4, 1.3));
+  span(26.6, 26.8, 0, 4.2, 1.75, 12, COL.wall);   // partition from platform
+  span(34.8, 35.0, -1.3, 3.3, -3.4, 9.2, COL.wall);
+  span(26.8, 34.8, 0, 3.2, 9.2, 9.4, COL.wall);
+  span(32.2, 34.8, 0, 1.1, 1.75, 1.85, COL.wall);  // ledge beyond the train end
+  span(26.8, 34.8, 3.2, 4.2, 9.2, 9.4, COL.wall);
+  // platform-facing side of the partition: poster + sign
+  const ec = cvs(900, 300), eg = ec.getContext('2d'); eg.fillStyle = '#1E1E22'; rr(eg, 0, 0, 900, 300, 30); eg.fill(); eg.fillStyle = '#F6C324'; rr(eg, 40, 60, 180, 180, 24); eg.fill(); font(eg, 120, 800, 'Bricolage Grotesque'); eg.fillStyle = '#17171C'; eg.textAlign = 'center'; eg.fillText('→', 130, 195);
+  eg.textAlign = 'left'; font(eg, 72, 700); eg.fillStyle = '#fff'; eg.fillText('Exit booth', 260, 140); font(eg, 40, 500); eg.fillStyle = '#C9C6BE'; eg.fillText('Ride through the train first', 262, 205);
+  panel(ec, 1.8, .6, 26.58, 2.9, 6.5, FACE.nx, { basic: true });
+  artPanel('Platform: key visual poster', 2.0, 1.4, 26.58, 1.5, 9.5, FACE.nx);
+
+  // tap-out gantry
+  const gateM = mat(0xE6E7E9, { roughness: .35, metalness: .25 });
+  [27.4, 28.75, 30.1].forEach((x, i) => {
+    span(x - .12, x + .12, 0, 1.0, 4.0, 5.3, gateM); span(x - .125, x + .125, .98, 1.02, 4.0, 5.3, 0x2A2A30);
+    span(x - .1, x + .1, 1.02, 1.05, 4.15, 4.4, glowMat(COL.or, 2.2));
+    span(x - .126, x + .126, .2, .24, 4.0, 5.3, glowMat(COL.or, 1.5));
+    blob(x, 4.65, .7, 1.7);
+  });
+  // overhead sign
+  const sc = cvs(1400, 220), sg = sc.getContext('2d'); sg.fillStyle = '#1E1E22'; rr(sg, 0, 0, 1400, 220, 26); sg.fill();
+  sg.fillStyle = '#F6C324'; rr(sg, 40, 40, 140, 140, 18); sg.fill(); font(sg, 70, 800, 'Bricolage Grotesque'); sg.fillStyle = '#17171C'; sg.textAlign = 'center'; sg.fillText('EXIT', 110, 132);
+  sg.textAlign = 'left'; font(sg, 64, 700); sg.fillStyle = '#fff'; sg.fillText('Tap out · Keepsakes · Messages', 220, 110); font(sg, 40, 500); sg.fillStyle = '#C9C6BE'; sg.fillText('Back to our world', 222, 170);
+  panel(sc, 3.6, .56, 28.8, 2.75, 3.6, FACE.nz, { basic: true });
+  hotspot('Tap out', 'See your ride, wrapped', V3(28.75, 1.35, 4.25), {
+    key: 'tapout', zone: 'exit', tag: 'Exit · Tap out', color: '#FF6A2B', title: 'Tap out',
+    act: () => { tapFx('exit', true); showWrapped(); },
+  });
+
+  // service centre style counter with charms
+  span(33.2, 33.8, 0, 1.05, 3.2, 7.2, mat(0x34333F, { roughness: .4 }));
+  span(33.15, 33.25, .04, .08, 3.2, 7.2, glowMat(COL.or, 2));
+  span(33.2, 33.8, 1.05, 1.1, 3.2, 7.2, 0x2A2A30);
+  const bl = new THREE.PointLight(0xFFDDB0, 11, 6, 1.3); bl.position.set(30.5, 2.8, 6.2); scene.add(bl);
+  const cl = new THREE.PointLight(0xFFE6C0, 4, 3.5, 1.6); cl.position.set(33.0, 2.0, 5.2); scene.add(cl);
+  [[26.85, 'x', 1.75, 9.2], [34.75, 'x', 1.75, 9.2]].forEach(([x, , z0, z1]) => LINES.forEach(([, col], i) => span(x - .02, x + .02, .9 + i * .06, .93 + i * .06, z0, z1, glowMat(new THREE.Color(col).getHex(), 1.6))));
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.2), GLASS); gl.position.set(33.25, 1.75, 5.2); gl.rotation.y = PI / 2; scene.add(gl);
+  span(33.2, 34.8, 2.35, 2.6, 3.2, 7.2, 0x1E1E22);
+  const cc = cvs(1600, 250), cg = cc.getContext('2d'); cg.fillStyle = '#1E1E22'; cg.fillRect(0, 0, 1600, 250); font(cg, 96, 700); cg.fillStyle = '#fff'; cg.fillText('Oddinary Service Centre', 60, 160); cg.fillStyle = '#FF6A2B'; cg.beginPath(); cg.arc(1500, 125, 50, 0, 7); cg.fill();
+  panel(cc, 4, .25, 33.18, 2.47, 5.2, FACE.nx, { basic: true });
+  // the charms on the counter
+  const strapCols = [COL.ns, COL.ew, COL.ne, COL.cc, COL.dt, COL.te];
+  strapCols.forEach((col, i) => { const f = oddinary(i % 3 === 0 ? 'wave' : 'stand', 33.6, 1.1, 3.7 + i * .55, -PI / 2, .24); });
+  oddinary('wave', 34.3, 0, 5.4, -PI / 2, 1);
+  walkTo(oddinary('stand', 28, 0, 6.3, PI / 2), [[32, 6.3], [28, 6.3]], .42); // pacing, reading the message wall
+  hotspot('Collect a keepsake', 'A charm, earned', V3(33.5, 1.6, 4.6), {
+    key: 'charm', zone: 'exit', tag: 'Exit · Keepsake', color: '#FF6A2B', title: 'Collect a keepsake',
+    act: () => { tapFx('exit', true); showCharm(); },
+  });
+  artPanel('Exit: mini charm design', 1.6, 1.0, 34.78, 1.75, 2.4, FACE.nx);
+
+  // message wall
+  noteCv = cvs(2200, 900); noteG = noteCv.getContext('2d'); noteTex = ctex(noteCv);
+  span(27.2, 32.8, .35, 2.7, 9.14, 9.2, 0x17171C);
+  panel(noteTex, 5.5, 2.25, 30, 1.525, 9.13, FACE.nz, { basic: true });
+  span(27.2, 32.8, 2.72, 2.75, 9.0, 9.12, glowMat(0xFFE0B8, 1.6)); // picture light over the wall
+  drawNotes();
+  hotspot('Leave a message', 'Your MRT moment', V3(30, 2.6, 8.6), {
+    key: 'msg', zone: 'exit', tag: 'Exit · Message wall', color: '#FF6A2B', title: 'Leave a message',
+    act: () => { tapFx('exit', true); openModal('msg'); setTimeout(() => $('msgT').focus(), 50); },
+  });
+  hotspot('The people at the counter', 'Station staff', V3(34.2, 2.05, 6.4), {
+    key: 'staff', zone: 'exit', tag: 'Exit · Our world', color: '#FF6A2B',
+    title: 'The people behind the counter', do: 'Say thanks, ask a question, collect your charm.',
+    why: 'Station staff help riders every day: lost cards, directions, a hand with a wheelchair or a pram. Mostly unnoticed, always there.',
+    who: 'Station staff', note: 'Staff story to come.',
+  });
+}
+const SAMPLE_NOTES = [
+  { t: 'Thank you to whoever wipes the poles at night', n: 'sample' },
+  { t: 'I always race the door chime. I always lose.', n: 'sample' },
+  { t: 'Fell asleep and woke up at the right stop. Miracle.', n: 'sample' },
+  { t: 'The aircon after a hot walk is the best part of my day', n: 'sample' },
+];
+function getNotes() { try { return [...SAMPLE_NOTES, ...JSON.parse(localStorage.getItem('oddinary-notes') || '[]')]; } catch { return SAMPLE_NOTES; } }
+function drawNotes() {
+  const g = noteG, W = 2200, H = 900;
+  g.fillStyle = '#F4F1EA'; g.fillRect(0, 0, W, H);
+  font(g, 76, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.fillText('Your MRT moments', 60, 105);
+  font(g, 34, 500); g.fillStyle = '#5E5C63'; g.fillText('Leave a note. The best ones might become an Oddinary comic.', 64, 158);
+  drawSK(g, POSE.point, 2040, 880, 330, true);
+  const cols = ['#FFE08A', '#FFC7B0', '#C9DBFF', '#CDEFC8', '#E9D1F2'];
+  const notes = getNotes().slice(-14);
+  notes.forEach((nt, i) => {
+    const col = i % 5, row = Math.floor(i / 5); const x = 70 + col * 380 + (row % 2) * 40, y = 210 + row * 230;
+    if (x > 1850) return;
+    g.save(); g.translate(x + 170, y + 100); g.rotate(((i * 37) % 9 - 4) * .012);
+    g.fillStyle = 'rgba(23,23,28,.12)'; g.fillRect(-160, -88, 340, 200);
+    g.fillStyle = cols[i % 5]; g.fillRect(-170, -100, 340, 200);
+    g.fillStyle = '#17171C'; font(g, 30, 500); wrap(g, nt.t, -150, -48, 300, 38);
+    font(g, 24, 700); g.fillStyle = 'rgba(23,23,28,.5)'; g.fillText('— ' + (nt.n || 'anon'), -150, 82);
+    g.restore();
+  });
+  noteTex.needsUpdate = true;
+}
+
+/* ================================================================
+   TRAIN ASSEMBLY
+   ================================================================ */
+function buildTrain() {
+  CARS.forEach(buildCar);
+  gangway(12, 12.6, CARS[0], CARS[1]); gangway(24.6, 25.2, CARS[1], CARS[2]);
+  noseAt(0, -1); noseAt(31.2, 1);
+  // their world, seen through the far-side windows
+  const wc = worldCanvas();
+  const wt = ctex(wc, [4, 1]);
+  const wm = new THREE.Mesh(new THREE.PlaneGeometry(36, 4.4), new THREE.MeshBasicMaterial({ map: wt, toneMapped: false }));
+  wm.position.set(15.5, 1.3, -3.15); scene.add(wm);
+}
+
+/* ================================================================
+   UI: info card, pass, captions, modals
+   ================================================================ */
+let cardData = null;
+function openCard(d, photoBtn = false) {
+  cardData = d; seen.add(d.key || d.title);
+  if (d.zone || d.key) { const z = d.zone || zoneOf(cam.position); if (['sight', 'touch', 'sound', 'platform'].includes(z)) state.zones.add(z); }
+  const tg = $('ctag'); tg.textContent = d.tag || ''; tg.style.background = d.color || '#17171C';
+  $('ctitle').textContent = d.title; $('cdo').textContent = d.do || ''; $('cwhy').textContent = d.why || ''; $('cwho').textContent = d.who || '';
+  $('cnote').textContent = d.note || '';
+  const row = $('card').querySelector('.row');
+  row.querySelector('#cphoto')?.remove();
+  if (photoBtn) { const b = document.createElement('button'); b.id = 'cphoto'; b.className = 'btn-or'; b.textContent = '📸 Grab it: take my photo'; b.onclick = photoFlow; row.prepend(b); }
+  $('card').classList.add('on'); updatePass();
+}
+function closeCard() { $('card').classList.remove('on'); speechSynthesis?.cancel(); }
+$('cclose').onclick = closeCard;
+$('clisten').onclick = () => {
+  if (!cardData || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${cardData.title}. ${cardData.why || ''} Who made it: ${cardData.who || ''}.`);
+  u.rate = 1; u.lang = 'en-SG'; speechSynthesis.speak(u);
+};
+function updatePass() {
+  const n = seen.size;
+  $('passN').textContent = state.tappedIn ? `${n} tap${n === 1 ? '' : 's'} · ${state.zones.size}/4 zones` : (n ? `${n} tap${n === 1 ? '' : 's'} · tap in at the gantry` : 'Not tapped in yet');
+  [...$('passSt').children].forEach((s, i) => s.classList.toggle('on', state.zones.has(['platform', 'sight', 'touch', 'sound'][i])));
+  drawCard();
+}
+function tapFx(zone) { // the card itself beeps and sparkles (see cardTap)
+  if (['platform', 'sight', 'touch', 'sound'].includes(zone)) state.zones.add(zone);
+  updatePass();
+}
+let capT;
+function caption(html, ms = 3200) { const c = $('cap'); c.innerHTML = html; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), ms); }
+function openModal(id) { $(id).classList.add('on'); }
+document.querySelectorAll('.modal').forEach(m => { m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('on'); }); });
+
+function showWrapped() {
+  closeCard();
+  const stories = [...seen].filter(k => !['tapout', 'charm', 'msg'].includes(k)).length;
+  const cabins = ['sight', 'touch', 'sound'].filter(z => state.zones.has(z)).length;
+  $('wrapBig').innerHTML = `<div><b>${stories}</b><span>hidden stories tapped</span></div><div><b>${cabins}/3</b><span>cabins explored</span></div><div><b>${state.sounds}</b><span>sounds remixed</span></div><div><b>${state.photo ? '1' : '0'}</b><span>giant-strap photo${state.photo ? '' : ' (go back and grab it!)'}</span></div>`;
+  const who = new Set();
+  const addWho = str => str.split(/,\s*(?:and\s+)?|\s+and\s+/).forEach(w => { w = w.replace(/^(the|and) /i, '').trim(); if (w && !/^you|rider$/i.test(w)) who.add(w[0].toUpperCase() + w.slice(1)); });
+  hotspots.forEach(h => { if (seen.has(h.data.key) && h.data.who) addWho(h.data.who); });
+  Object.entries(SOUNDS).forEach(([k, s]) => { if (seen.has('pad-' + k)) addWho(s.who); });
+  $('wrapWho').innerHTML = ''; (who.size ? [...who] : ['Tap a few things in the cabins to meet them']).slice(0, 10).forEach(w => { const li = document.createElement('li'); li.textContent = w; $('wrapWho').append(li); });
+  openModal('wrap');
+}
+$('wrapCharm').onclick = () => { $('wrap').classList.remove('on'); showCharm(); };
+$('wrapMsg').onclick = () => { $('wrap').classList.remove('on'); openModal('msg'); };
+function showCharm() {
+  closeCard();
+  const stories = [...seen].filter(k => !['tapout', 'charm', 'msg'].includes(k)).length;
+  const earned = stories >= 3;
+  const c = $('charmCv'), g = c.getContext('2d');
+  g.clearRect(0, 0, 600, 600); g.fillStyle = '#F4F1EA'; g.fillRect(0, 0, 600, 600);
+  // keyring
+  g.strokeStyle = '#9EA2A8'; g.lineWidth = 14; g.beginPath(); g.arc(300, 92, 52, 0, 7); g.stroke();
+  g.strokeStyle = '#B8BCC2'; g.lineWidth = 8; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(300 + (i % 2) * 6, 160 + i * 26, 10, 16, 0, 0, 7); g.stroke(); }
+  const pick = state.zones.has('sound') ? POSE.dance : state.zones.has('touch') ? POSE.pole : state.zones.has('sight') ? POSE.stretch : POSE.squat;
+  g.globalAlpha = earned ? 1 : .25; drawSK(g, pick, 300, 570, 380); g.globalAlpha = 1;
+  if (!earned) { g.fillStyle = '#17171C'; rr(g, 120, 300, 360, 90, 45); g.fill(); font(g, 34, 700); g.fillStyle = '#F4F1EA'; g.textAlign = 'center'; g.fillText(`Tap ${3 - stories} more to earn it`, 300, 357); g.textAlign = 'left'; }
+  $('charmH').innerHTML = earned ? 'A charm, <b>earned.</b>' : 'Almost <b>yours.</b>';
+  $('charmP').textContent = earned ? `You found ${stories} stories, so this little one rides home with you. Its pose matches the last cabin you explored.` : 'Charms are earned, never bought. Explore the cabins and tap a few readers, then come back.';
+  if (earned) state.charm = true;
+  openModal('charm');
+}
+$('msgGo').onclick = () => {
+  const t = $('msgT').value.trim(); if (!t) { $('msgT').focus(); return; }
+  try { const list = JSON.parse(localStorage.getItem('oddinary-notes') || '[]'); list.push({ t, n: $('msgN').value.trim() || 'anon' }); localStorage.setItem('oddinary-notes', JSON.stringify(list.slice(-10))); } catch { SAMPLE_NOTES.push({ t, n: $('msgN').value.trim() || 'anon' }); }
+  $('msgT').value = ''; $('msgN').value = ''; $('msg').classList.remove('on'); drawNotes(); seen.add('msg');
+  caption('<b>Pinned!</b> Look at the wall behind you.');
+};
+
+/* ---------- photo booth ---------- */
+// hosted viewer: save through its downloads capability; local file: plain download link
+let dlNs = null;
+setTimeout(async () => { try { if (window.claude && window.claude.use) dlNs = await window.claude.use('downloads'); } catch {} }, 0);
+$('photoDl').addEventListener('click', async e => {
+  if (!dlNs) return;
+  e.preventDefault();
+  try {
+    const url = $('photoImg').src, bin = atob(url.split(',')[1]), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    await dlNs.save({ filename: 'oddinary-photo.png', data: buf });
+  } catch (err) { if (err && err.code !== 'declined') caption('Couldn’t save the photo here. Try opening the walkthrough in a browser.'); }
+});
+async function photoFlow() {
+  closeCard();
+  const cd = $('count'), n = $('countN');
+  for (const k of [3, 2, 1]) { n.textContent = k; cd.classList.remove('on'); void cd.offsetWidth; cd.classList.add('on'); playSound('card', false, true); await new Promise(r => setTimeout(r, 750)); }
+  cd.classList.remove('on');
+  // shoot from the booth camera's point of view, framed on the giant strap
+  const pc = new THREE.PerspectiveCamera(62, cam.aspect, .05, 60); pc.position.set(4.75, 1.85, .95); pc.lookAt(6.4, 1.25, -.45);
+  cardMesh.visible = false; rpass.camera = pc; composer.render();
+  const shot = canvas.toDataURL('image/jpeg', .92);
+  rpass.camera = cam; cardMesh.visible = true;
+  const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 1; requestAnimationFrame(() => { fl.style.transition = 'opacity .6s'; fl.style.opacity = 0; });
+  const im = await loadImg(shot);
+  const W = 1080, H = 1350, c = cvs(W, H), g = c.getContext('2d');
+  g.fillStyle = '#F4F1EA'; g.fillRect(0, 0, W, H);
+  // photo area (cover crop)
+  const px = 60, py = 60, pw = 960, ph = 900, s = Math.max(pw / im.width, ph / im.height);
+  g.save(); rr(g, px, py, pw, ph, 30); g.clip(); g.drawImage(im, px + (pw - im.width * s) / 2, py + (ph - im.height * s) / 2, im.width * s, im.height * s); g.restore();
+  // oddinary beside you
+  g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 20; drawSK(g, POSE.phone, 860, 980, 430, true); g.restore();
+  // line strip
+  LINES.forEach(([, col], i) => { g.fillStyle = col; g.fillRect(60 + i * 160, 985, 160, 14); });
+  font(g, 30, 700); g.fillStyle = '#FF6A2B'; g.fillText('DID YOU KNOW?', 60, 1060);
+  font(g, 44, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; wrap(g, 'Hand straps hang in rows so every standing rider has something to hold.', 60, 1120, 700, 52);
+  font(g, 24, 500); g.fillStyle = '#5E5C63'; g.fillText('Fact to verify · ODDINARY, a proposed MRT exhibition', 60, 1300);
+  // mock QR
+  const qx = 820, qy = 1060, qs = 200, cell = qs / 21; g.fillStyle = '#fff'; g.fillRect(qx - 10, qy - 10, qs + 20, qs + 20); g.fillStyle = '#17171C';
+  for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) { const fin = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; const f = fin(0, 0) || fin(14, 0) || fin(0, 14); if (f) { const ii = i % 7 > 6 ? 0 : i % 7, jj = j % 7; const ring = (ii === 0 || ii === 6 || jj === 0 || jj === 6 || (ii >= 2 && ii <= 4 && jj >= 2 && jj <= 4)); if (ring) g.fillRect(qx + i * cell, qy + j * cell, cell, cell); } else if (((i * 7 + j * 13 + i * j) % 5) < 2) g.fillRect(qx + i * cell, qy + j * cell, cell, cell); }
+  font(g, 20, 700); g.fillStyle = '#5E5C63'; g.textAlign = 'center'; g.fillText('mock QR · scan to keep', qx + qs / 2, qy + qs + 34); g.textAlign = 'left';
+  font(g, 40, 800, 'Bricolage Grotesque'); g.fillStyle = '#F4F1EA'; g.fillText('ODDINARY', 92, 120);
+  const url = c.toDataURL('image/png'); $('photoImg').src = url; $('photoDl').href = url; state.photo = true; seen.add('strap');
+  openModal('photo');
+}
+
+/* ================================================================
+   SOUND (generic synth stand-ins, not real MRT audio)
+   ================================================================ */
+let ac = null, soundOn = true;
+function actx() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, t0, dur, type = 'sine', vol = .2, f2) {
+  const a = actx(), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, a.currentTime + t0); if (f2) o.frequency.linearRampToValueAtTime(f2, a.currentTime + t0 + dur);
+  g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol, a.currentTime + t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur);
+  o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05);
+}
+function bell(f, t0, dur, vol = .18) { tone(f, t0, dur, 'sine', vol); tone(f * 2.76, t0, dur * .5, 'sine', vol * .25); tone(f * 5.4, t0, dur * .25, 'sine', vol * .08); }
+function playSound(k, alt = false, quiet = false) {
+  if (!soundOn) { if (!quiet) caption(`<b>[${SOUNDS[k]?.name || 'Sound'}]</b> ${SOUNDS[k]?.cap || ''} · sound is off`); return; }
+  try { actx(); } catch { return; }
+  if (k === 'chime') { if (alt) { bell(587, 0, .9); bell(784, .38, 1.2); } else { bell(784, 0, .9); bell(587, .38, 1.2); } }
+  if (k === 'close') for (let i = 0; i < 4; i++) tone(1046, i * .24, .13, 'triangle', .14);
+  if (k === 'card') tone(1568, 0, .12, 'sine', .14);
+  if (k === 'hum') { tone(62, 0, 1.6, 'sawtooth', .05, 70); tone(124, 0, 1.6, 'sine', .06, 132); tone(248, .2, 1.2, 'sine', .015); }
+  if (!quiet && SOUNDS[k]) caption(`<b>[${SOUNDS[k].name}${alt ? ', other direction' : ''}]</b> ${SOUNDS[k].cap} <span style="opacity:.6">· stand-in sound</span>`);
+}
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', soundOn); };
+$('fs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+$('helpBtn').onclick = () => { const on = $('help').classList.toggle('on'); $('helpBtn').setAttribute('aria-expanded', on); };
+
+/* ================================================================
+   NAVIGATION: the line, gliding between stops, walking
+   ================================================================ */
+const STOPS = [
+  { name: 'Platform', sub: 'Tap in', zone: 'platform', pos: [8.2, 1.6, 10.7], yaw: .72, pitch: -.03, badge: 'OD1' },
+  { name: 'Sight', sub: 'Look', zone: 'sight', pos: [.9, 1.6, .7], yaw: -1.27, pitch: -.07, badge: 'OD2' },
+  { name: 'Touch', sub: 'Hold', zone: 'touch', pos: [14.1, 1.6, .75], yaw: -1.0, pitch: -.1, badge: 'OD3' },
+  { name: 'Sound', sub: 'Listen', zone: 'sound', pos: [25.85, 1.6, .5], yaw: -1.68, pitch: -.04, badge: 'OD4' },
+  { name: 'Exit', sub: 'Tap out', zone: 'exit', pos: [28.2, 1.6, 2.4], yaw: -2.55, pitch: -.05, badge: 'OD5' },
+];
+const ZONE_SUB = { platform: 'Tap in, then board through the portal', sight: 'Making the ordinary bigger', touch: 'Hold a real touchpoint', sound: 'Remix the sounds of the MRT', exit: 'Tap out, collect a keepsake' };
+let yaw = STOPS[0].yaw, pitch = STOPS[0].pitch, cur = 0, tween = null;
+cam.position.set(...STOPS[0].pos);
+const stopsEl = $('stops');
+stopsEl.innerHTML = STOPS.map((s, i) => `<button class="st" data-i="${i}" aria-label="Go to ${s.name}"><i></i><b>${s.name}</b><small>${s.sub}</small></button>`).join('');
+stopsEl.addEventListener('click', e => { const b = e.target.closest('.st'); if (b) go(+b.dataset.i); });
+function mark() {
+  [...stopsEl.children].forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', i < cur); b.setAttribute('aria-current', i === cur ? 'step' : 'false'); });
+  const s = STOPS[cur]; $('nowBadge').textContent = s.badge; $('nowT').textContent = s.name === 'Platform' || s.name === 'Exit' ? s.name : `Cabin ${cur} · ${s.name}`; $('nowS').textContent = ZONE_SUB[s.zone];
+  $('prev').disabled = cur === 0; $('next').disabled = cur === STOPS.length - 1; $('prev').style.opacity = cur === 0 ? .4 : 1; $('next').style.opacity = cur === STOPS.length - 1 ? .4 : 1;
+}
+const area = p => p.z > 1.7 ? (p.x < 26.8 ? 'P' : 'B') : 'T';
+const VIA = {
+  'P>T': [[3, 1.6, 6.7], [3, 1.6, 3.9], [3, 1.6, .3]], 'T>P': [[3, 1.6, .3], [3, 1.6, 3.9], [3, 1.6, 6.7]],
+  'T>B': [[28.2, 1.6, .2], [28.2, 1.6, 2.6]], 'B>T': [[28.2, 1.6, 2.6], [28.2, 1.6, .2]],
+};
+VIA['P>B'] = [...VIA['P>T'], ...VIA['T>B']]; VIA['B>P'] = [...VIA['B>T'], ...VIA['T>P']];
+function go(i) {
+  closeCard();
+  cur = Math.max(0, Math.min(STOPS.length - 1, i)); mark();
+  const s = STOPS[cur], target = V3(...s.pos), a = area(cam.position), b = area(target);
+  const pts = [cam.position.clone()];
+  if (a !== b) VIA[`${a}>${b}`].forEach(p => pts.push(V3(...p)));
+  else if (a === 'T' && Math.abs(cam.position.x - target.x) > 2) pts.push(V3((cam.position.x + target.x) / 2, 1.6, .3));
+  pts.push(target);
+  const dense = [];
+  pts.forEach((p, k) => { if (k) { const q = pts[k - 1], n = Math.floor(q.distanceTo(p) / 2.2); for (let j = 1; j < n; j++) dense.push(q.clone().lerp(p, j / n)); } dense.push(p); });
+  const clean = dense.filter((p, k) => k === 0 || p.distanceTo(dense[k - 1]) > .25);
+  if (clean.length < 2) clean.push(target.clone().add(V3(.001, 0, 0)));
+  const curve = new THREE.CatmullRomCurve3(clean, false, 'centripetal');
+  const len = curve.getLength();
+  tween = { curve, len, t: 0, dur: reduce ? .01 : Math.min(Math.max(len / 3.2, .9), 7.5), yaw0: yaw, pitch0: pitch, yawT: s.yaw, pitchT: s.pitch };
+}
+$('next').onclick = () => go(cur + 1); $('prev').onclick = () => go(cur - 1);
+const lerpA = (a, b, t) => { let d = ((b - a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; return a + d * t; };
+const sstep = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+
+// walkable areas
+const AREAS = [[-1, 26.4, 2.05, 11.4], [.35, 30.7, -1.15, 1.15], [2.45, 3.55, -1.2, 2.3], [27.65, 28.75, -1.2, 2.3], [27.1, 32.9, 2.05, 8.8]];
+const GANGS = [[11.85, 12.75], [24.45, 25.35]];
+const walkable = (x, z) => AREAS.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) && !(Math.abs(z) > .45 && z < 1.7 && GANGS.some(([a, b]) => x > a && x < b));
+
+const keys = {};
+addEventListener('keydown', e => {
+  if (e.target.closest('textarea,input')) return;
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === 'Escape') { closeCard(); document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on')); }
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase()) && (e.target === document.body || e.target === canvas)) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// drag to look, click to pick
+let down = null, moved = 0;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; moved = 0; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', e => {
+  if (!down) { hoverPick(e); return; }
+  const dx = e.clientX - down.x, dy = e.clientY - down.y; moved += Math.abs(dx) + Math.abs(dy);
+  const sens = e.pointerType === 'touch' ? .006 : .0042;
+  yaw += dx * sens; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * sens)); down = { x: e.clientX, y: e.clientY };
+  if (moved > 6 && tween) tween.yawLock = true;
+});
+canvas.addEventListener('pointerup', e => { canvas.classList.remove('drag'); if (moved < 6) pick(e); down = null; });
+canvas.addEventListener('pointercancel', () => { canvas.classList.remove('drag'); down = null; });
+
+const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
+function castAt(e) {
+  mv.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mv, cam);
+  ray.far = 9;
+  const hit = ray.intersectObjects(clickables, false)[0];
+  return hit && hit.object.userData.act ? hit.object : null;
+}
+function pick(e) { const o = castAt(e); if (o) o.userData.act(); }
+let hoverT = 0;
+function hoverPick(e) { const now = performance.now(); if (now - hoverT < 60) return; hoverT = now; canvas.classList.toggle('point', !!castAt(e)); }
+
+/* ================================================================
+   LOOP
+   ================================================================ */
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); composer.setPixelRatio(R.getPixelRatio()); composer.setSize(w, h); cam.aspect = w / h; cam.fov = w / h < 1 ? 80 : 68; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+let screenTick = 0, lastZone = null, ztT;
+function zoneTitle(z) {
+  const ci = CARS.findIndex(c => c.key === z), car = CARS[ci];
+  const k = car ? `Cabin ${ci + 1} · now entering` : z === 'exit' ? 'Back to our world' : 'Our world';
+  const t = car ? car.name : z === 'exit' ? 'Exit booth' : 'Platform';
+  $('ztK').textContent = k; $('ztT').textContent = t; $('ztS').textContent = ZONE_SUB[z] || '';
+  $('zt').style.setProperty('--zc', car ? car.accent : '#FF6A2B');
+  const el = $('zt'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(ztT); ztT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  // walking
+  const f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
+  const s = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  if (f || s) {
+    tween = null;
+    const sp = (keys.shift ? 4.2 : 2.6) * dt;
+    const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
+    if (walkable(cam.position.x + dx, cam.position.z)) cam.position.x += dx;
+    if (walkable(cam.position.x, cam.position.z + dz)) cam.position.z += dz;
+    const zi = STOPS.findIndex(st => st.zone === zoneOf(cam.position));
+    if (zi >= 0 && zi !== cur) { cur = zi; mark(); }
+  }
+  if (tween) {
+    tween.t += dt; const k = Math.min(tween.t / tween.dur, 1), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    cam.position.copy(tween.curve.getPointAt(e));
+    if (!tween.yawLock) {
+      let py = tween.yawT;
+      if (tween.len > .6) { const tg = tween.curve.getTangentAt(Math.min(e, .999)); py = Math.atan2(-tg.x, -tg.z); }
+      const y1 = lerpA(tween.yaw0, py, sstep(0, .18, e)); yaw = lerpA(y1, tween.yawT, sstep(.62, 1, e));
+      pitch = tween.pitch0 + (tween.pitchT - tween.pitch0) * sstep(0, 1, e);
+    }
+    if (k >= 1) tween = null;
+  }
+  cam.rotation.set(pitch, yaw, 0);
+
+  // animation
+  if (!reduce) {
+    portalDisc.rotation.z = t * .12; portalRing.rotation.z = -t * .05;
+    if (giantStrap) giantStrap.rotation.z = Math.sin(t * .9) * .04;
+    figs.forEach(fg => animFig(fg, t, dt));
+  }
+  updateCardRig(dt, t, !!(f || s || tween));
+  updateFx(dt);
+  // gantry flaps
+  if (gateOpen > 0) gateOpen = Math.max(0, gateOpen - dt * .25);
+  gateFlaps.forEach(fl => { fl.scale.x = .28 * (1 - Math.min(gateOpen * 3, 1)) + .001; fl.position.x = (fl.userData.x0 ??= fl.position.x) - (.28 - fl.scale.x) / 2; });
+  // door lights
+  if (doorFlash > 0) { doorFlash -= dt; const on = Math.sin(doorFlash * 14) > 0; mat(0xE1251B, { emissive: 0xE1251B, emissiveIntensity: .7 }).emissiveIntensity = on ? 2.5 : .3; if (doorFlash <= 0) mat(0xE1251B, { emissive: 0xE1251B, emissiveIntensity: .7 }).emissiveIntensity = .7; }
+  // touch screen (only redraw when nearby)
+  const z = zoneOf(cam.position);
+  if (z !== lastZone) { if (lastZone && hand.phase !== 'hold') zoneTitle(z); lastZone = z; }
+  if (touchActive) { touchT += dt; if (touchT > 14) touchActive = null; }
+  if (z === 'touch' && (++screenTick % 2 === 0)) { drawScreen(t); screenTex.needsUpdate = true; }
+
+  composer.render();
+
+  // hotspot labels
+  const W = innerWidth, H = innerHeight;
+  hotspots.forEach((h, i) => {
+    let vis = h.zone === z;
+    if (vis) { tmp.copy(h.pos); const dist = h.dist = tmp.distanceTo(cam.position); tmp.project(cam); vis = tmp.z < 1 && dist < 11 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05; }
+    h.mark.visible = h.zone === z && h.dist < 11;
+    if (h.mark.visible) h.mark.scale.setScalar(.15 + Math.sin(t * 3 + i) * .035);
+    if (!vis) { if (h.vis !== false) { h.el.style.display = 'none'; h.vis = false; } return; }
+    if (h.vis !== true) { h.el.style.display = 'flex'; h.vis = true; }
+    const far = h.dist > 4.6; if (far !== h.far) { h.far = far; h.el.classList.toggle('far', far); }
+    h.el.style.transform = `translate(${(tmp.x * .5 + .5) * W - 20}px, ${(-tmp.y * .5 + .5) * H - 20}px)`;
+  });
+  requestAnimationFrame(loop);
+}
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+async function boot() {
+  const msg = $('loadMsg');
+  try {
+    msg.textContent = 'Fetching fonts';
+    await Promise.race([Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('700 40px "DM Sans"'), document.fonts.load('500 40px "DM Sans"')]), new Promise(r => setTimeout(r, 2500))]);
+    msg.textContent = 'Cutting out the Oddinaries';
+    await prepSketches();
+    if (SK[POSE.stretch]) $('introFig').src = SK[POSE.stretch].toDataURL();
+    msg.textContent = 'Building the platform and the train';
+    await new Promise(r => setTimeout(r, 20));
+    buildPlatform(); buildPortal(); buildTrain(); buildSight(); buildTouch(); buildSound(); buildExit();
+    flushInst();
+    resize(); mark(); updatePass();
+    R.compile(scene, cam);
+    window.__odd = { R, scene, cam, go, state, get tween() { return tween; }, jump(i) { go(i); tween.dur = .01; }, look(y, p) { yaw = y; pitch = p ?? pitch; }, frame(t = 3) { tween = null; cam.rotation.set(pitch, yaw, 0); if (zoneOf(cam.position) === 'touch') { drawScreen(t); screenTex.needsUpdate = true; } updateCardRig(1 / 30, t, false); updateFx(1 / 30); composer.render(); }, hand, cardMesh, figs, hotspots, activate, composer, bloom };
+    loop();
+    msg.textContent = 'Best full screen on a laptop or projector. Drag to look around.';
+    const goBtn = $('go'); goBtn.disabled = false; goBtn.textContent = 'Board the walkthrough  →';
+    goBtn.onclick = () => {
+      try { actx(); } catch {} $('intro').style.transition = 'opacity .5s'; $('intro').style.opacity = 0; setTimeout(() => $('intro').remove(), 500); canvas.focus();
+      // the welcome: an Oddinary hands over its own travel card
+      hand.phase = 'go'; hand.t = 0;
+      setTimeout(() => caption('An Oddinary hands you its <b>ODDI-LINK</b> card. Tap it on anything that glows.', 5200), 600);
+      setTimeout(() => playSound('card', false, true), 2300);
+    };
+  } catch (err) {
+    console.error(err); msg.textContent = 'Something went wrong while loading: ' + err.message;
+  }
+}
+boot();
+</script>
+</body>
+</html>
