@@ -682,32 +682,70 @@ const DOT_TEX = (() => { const c = cvs(64, 64), g = c.getContext('2d'); const gr
 const cardCv = cvs(640, 404), cardG = cardCv.getContext('2d');
 let cardTexture = null;
 function storyCount() { return [...seen].filter(k => !['tapout', 'charm', 'msg'].includes(k)).length; }
+// ID-style portrait of an Oddinary, drawn to match the 3D figures (sleepy eyes, wavy line, strap loop)
+function drawOddPortrait(g, x, y, w, h) {
+  g.save(); rr(g, x, y, w, h, 12); g.clip();
+  const bg = g.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, '#D5DEE8'); bg.addColorStop(1, '#A9B8C8'); g.fillStyle = bg; g.fillRect(x, y, w, h);
+  const cx = x + w / 2, s = w / 160, ink = '#26252B';
+  g.lineWidth = 5 * s; g.strokeStyle = ink; g.lineJoin = g.lineCap = 'round';
+  // strap loop and band on top of the head
+  g.strokeStyle = '#7C7B82'; g.lineWidth = 14 * s; g.beginPath(); g.moveTo(cx, y + 62 * s); g.bezierCurveTo(cx + 4 * s, y + 30 * s, cx + 26 * s, y + 14 * s, cx + 46 * s, y + 10 * s); g.stroke();
+  g.strokeStyle = ink; g.lineWidth = 4 * s;
+  g.beginPath(); g.moveTo(cx, y + 62 * s); g.bezierCurveTo(cx + 4 * s, y + 30 * s, cx + 26 * s, y + 14 * s, cx + 46 * s, y + 10 * s); g.stroke();
+  [-1, 1].forEach(d => { g.fillStyle = '#FCFBF7'; g.beginPath(); g.moveTo(cx + d * 34 * s, y + 92 * s); g.quadraticCurveTo(cx + d * 46 * s, y + 48 * s, cx + d * 4 * s, y + 60 * s); g.lineWidth = 13 * s; g.strokeStyle = ink; g.stroke(); g.lineWidth = 8 * s; g.strokeStyle = '#FCFBF7'; g.stroke(); });
+  g.fillStyle = '#FCFBF7'; g.strokeStyle = ink; g.lineWidth = 4 * s; g.beginPath(); g.arc(cx, y + 60 * s, 9 * s, 0, 7); g.fill(); g.stroke();
+  // head + body
+  g.beginPath(); g.moveTo(cx - 70 * s, y + h + 5); g.bezierCurveTo(cx - 72 * s, y + 140 * s, cx - 68 * s, y + 80 * s, cx, y + 76 * s); g.bezierCurveTo(cx + 68 * s, y + 80 * s, cx + 72 * s, y + 140 * s, cx + 70 * s, y + h + 5); g.closePath();
+  g.fillStyle = '#FCFBF7'; g.fill(); g.lineWidth = 4.5 * s; g.stroke();
+  // sleepy half-lidded eyes
+  [-1, 1].forEach(d => { const ex = cx + d * 22 * s, ey = y + 128 * s; g.fillStyle = ink; g.beginPath(); g.arc(ex, ey, 7 * s, 0, PI); g.fill(); g.lineWidth = 3.5 * s; g.beginPath(); g.moveTo(ex - 9 * s, ey); g.lineTo(ex + 9 * s, ey); g.stroke(); });
+  g.fillStyle = ink; g.beginPath(); g.ellipse(cx, y + 146 * s, 4 * s, 3 * s, 0, 0, 7); g.fill();
+  // the wavy line
+  g.lineWidth = 3 * s; g.beginPath(); for (let k = 0; k <= 20; k++) { const xx = cx - 34 * s + k * 3.4 * s, yy = y + 176 * s + Math.sin(k / 20 * PI * 4) * 3 * s; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke();
+  g.restore();
+  g.strokeStyle = 'rgba(23,23,28,.25)'; g.lineWidth = 2; rr(g, x, y, w, h, 12); g.stroke();
+}
 function drawCard() {
+  // concession-card layout, Oddinary edition: crest, name, number, barcode, QR, photo
   const g = cardG, W = 640, H = 404;
   g.clearRect(0, 0, W, H);
-  g.save(); rr(g, 3, 3, W - 6, H - 6, 34); g.clip();
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#3E5BFF'); bg.addColorStop(1, '#1A27A0'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 28; g.beginPath(); g.arc(W - 70, 30, 170, 0, 7); g.stroke(); g.beginPath(); g.arc(W - 70, 30, 100, 0, 7); g.stroke();
-  // orange swoosh + line-colour stripes
-  g.fillStyle = '#FF6A2B'; g.beginPath(); g.moveTo(0, H * .8); g.bezierCurveTo(W * .3, H * .66, W * .62, H * .98, W, H * .72); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-  LINES.forEach(([, col], i) => { g.fillStyle = col; g.fillRect(0, H - 36 + i * 6, W, 6); });
-  // the owner
-  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(W - 128, H - 150, 98, 0, 7); g.fill();
-  drawSK(g, POSE.stretch, W - 128, H - 52, 230);
-  // wordmark
-  font(g, 66, 800, 'Bricolage Grotesque'); g.fillStyle = '#fff'; g.fillText('ODDI-LINK', 32, 84);
-  font(g, 19, 700); g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText('THE ODDINARIES’ OWN TRAVEL CARD', 35, 116);
-  // chip + contactless mark
-  g.fillStyle = '#F6C324'; rr(g, 36, 142, 74, 56, 11); g.fill(); g.strokeStyle = '#B98C10'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(36, 170); g.lineTo(110, 170); g.moveTo(73, 142); g.lineTo(73, 198); g.moveTo(56, 156); g.lineTo(90, 156); g.moveTo(56, 184); g.lineTo(90, 184); g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.lineCap = 'round';
-  [14, 26, 38].forEach(r => { g.beginPath(); g.arc(124, 170, r, -.7, .7); g.stroke(); });
-  // live counters
+  g.save(); rr(g, 3, 3, W - 6, H - 6, 30); g.clip();
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#E6F0F8'); bg.addColorStop(.55, '#C9DDEF'); bg.addColorStop(1, '#AFCBE6'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // faint train-and-platform illustration in the background
+  g.globalAlpha = .22; g.strokeStyle = '#4A6C8C'; g.lineWidth = 3;
+  rr(g, 150, 150, 420, 140, 40); g.stroke(); for (let k = 0; k < 5; k++) { rr(g, 180 + k * 76, 175, 58, 50, 8); g.stroke(); }
+  g.beginPath(); g.moveTo(120, 300); g.lineTo(W, 300); g.moveTo(120, 316); g.lineTo(W, 316); g.stroke();
+  [[40, 90], [80, 120], [600, 60]].forEach(([x, hh]) => g.strokeRect(x, 330 - hh, 26, hh));
+  g.globalAlpha = .5; LINES.forEach(([, col], i) => { g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(W + 40, -40, 250 + i * 10, PI * .55, PI * .95); g.stroke(); });
+  g.globalAlpha = 1;
+  // crest + title
+  g.fillStyle = '#FF6A2B'; g.beginPath(); g.moveTo(34, 26); g.lineTo(78, 26); g.lineTo(78, 60); g.quadraticCurveTo(78, 80, 56, 88); g.quadraticCurveTo(34, 80, 34, 60); g.closePath(); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(47, 70); g.lineTo(56, 44); g.lineTo(65, 70); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(56, 44); g.lineTo(56, 34); g.stroke();
+  font(g, 34, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.fillText('ODDI-LINK', 92, 58);
+  font(g, 15, 700); g.fillStyle = '#3B4A5A'; g.fillText('TRAVEL CARD OF THE ODDINARY LINE', 93, 80);
+  // holder details
+  font(g, 28, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.fillText('ODDI', 34, 134);
+  font(g, 18, 500); g.fillStyle = '#26303A'; g.fillText('No. OD-000001', 34, 162); g.fillText('Arrived: through the portal', 34, 186);
+  // barcode
+  g.fillStyle = '#fff'; g.fillRect(30, 202, 236, 70); g.fillStyle = '#17171C';
+  for (let k = 0, xx = 36; xx < 258; k++) { const w = 1 + ((k * 7 + 3) % 4); if (k % 2 === 0) g.fillRect(xx, 208, w, 50); xx += w + 1; }
+  // live counters under the barcode
   const n = storyCount(), cab = ['sight', 'touch', 'sound'].filter(z => state.zones.has(z)).length;
-  font(g, 17, 700); g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText('STORIES TAPPED', 36, 244); g.fillText('CABINS', 230, 244);
-  font(g, 58, 800, 'Bricolage Grotesque'); g.fillStyle = '#fff'; g.fillText(String(n), 34, 300); g.fillText(`${cab}/3`, 228, 300);
+  font(g, 13, 700); g.fillStyle = '#17171C'; g.fillText(`STORIES ${n}  ·  CABINS ${cab}/3`, 36, 270);
+  // QR (mock) + contactless mark
+  const qx = 290, qy = 196, cs = 4;
+  g.fillStyle = '#fff'; g.fillRect(qx - 4, qy - 4, 21 * cs + 8, 21 * cs + 8); g.fillStyle = '#17171C';
+  for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) { const fin = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; if (fin(0, 0) || fin(14, 0) || fin(0, 14)) { const ii = i % 7, jj = j % 7; if (ii === 0 || ii === 6 || jj === 0 || jj === 6 || (ii >= 2 && ii <= 4 && jj >= 2 && jj <= 4)) g.fillRect(qx + i * cs, qy + j * cs, cs, cs); } else if (((i * 7 + j * 13 + i * j) % 5) < 2) g.fillRect(qx + i * cs, qy + j * cs, cs, cs); }
+  font(g, 10, 500); g.fillStyle = '#3B4A5A'; g.fillText('Tap to ride', qx + 14, qy + 104);
+  g.strokeStyle = '#3B4A5A'; g.lineWidth = 3; [8, 15, 22].forEach(r => { g.beginPath(); g.arc(398, 150, r, -.7, .7); g.stroke(); });
+  // photo: the Oddinary
+  drawOddPortrait(g, 434, 104, 170, 214);
+  // category + issue line
+  font(g, 22, 800, 'Bricolage Grotesque'); g.fillStyle = '#17171C'; g.fillText('Oddinary / Everyday Rider', 34, 330);
+  font(g, 15, 500); g.fillStyle = '#26303A'; g.fillText('Issued at the platform', 438, 342);
+  g.fillStyle = '#FF6A2B'; g.fillRect(0, H - 30, W, 8); LINES.forEach(([, col], i) => { g.fillStyle = col; g.fillRect(i * W / 6, H - 22, W / 6, 22); });
   g.restore();
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; rr(g, 4.5, 4.5, W - 9, H - 9, 33); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; rr(g, 4.5, 4.5, W - 9, H - 9, 29); g.stroke();
   if (cardTexture) cardTexture.needsUpdate = true;
 }
 cardTexture = ctex(cardCv);
